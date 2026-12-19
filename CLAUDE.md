@@ -9,7 +9,7 @@ App móvel para alinhadores dentários e aparelho fixo. É um projeto de portfó
 
 ## Estado
 
-A fase 1 está feita: domínio, testes xUnit e CI. Os testes só correram em .NET 10 com um substituto do xUnit. **Antes de avançar, confirma que `dotnet test` passa com o xUnit real em .NET 11.**
+A fase 1 está feita: domínio, testes xUnit e CI. Os 44 testes passam com o xUnit real em .NET 11, localmente e no GitHub Actions. Próximo passo: fase 2.
 
 ## Âmbito da versão 1
 

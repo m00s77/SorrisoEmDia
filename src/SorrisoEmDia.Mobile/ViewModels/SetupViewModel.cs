@@ -6,9 +6,13 @@ using SorrisoEmDia.Domain;
 
 namespace SorrisoEmDia.Mobile.ViewModels;
 
+/// <summary>First run: the user picks aligners or fixed braces, then fills in what that kind needs.</summary>
 public sealed class SetupViewModel : ObservableObject
 {
     private readonly TreatmentService _service;
+    private TreatmentKind? _kind;
+    private DateTime? _lastVisitOn;
+    private string _weeksBetweenVisits = string.Empty;
     private string _daysPerAligner = "14";
     private string _currentNumber = "1";
     private string _totalAligners = string.Empty;
@@ -23,8 +27,41 @@ public sealed class SetupViewModel : ObservableObject
         _service = service;
         Today = service.Today.ToDateTime(TimeOnly.MinValue);
         _startedOn = Today;
+        _lastVisitOn = Today;
         StartCommand = new Command(async () => await StartAsync());
+        ChooseAlignersCommand = new Command(() => Kind = TreatmentKind.ClearAligners);
+        ChooseBracesCommand = new Command(() => Kind = TreatmentKind.FixedBraces);
+        BackCommand = new Command(() => Kind = null);
     }
+
+    public ICommand ChooseAlignersCommand { get; }
+    public ICommand ChooseBracesCommand { get; }
+    public ICommand BackCommand { get; }
+
+    /// <summary>Null while the user has not chosen yet.</summary>
+    public TreatmentKind? Kind
+    {
+        get => _kind;
+        private set
+        {
+            if (!Set(ref _kind, value)) return;
+
+            Error = null;
+            OnPropertyChanged(nameof(IsChoosing));
+            OnPropertyChanged(nameof(HasChosen));
+            OnPropertyChanged(nameof(IsAligners));
+            OnPropertyChanged(nameof(IsBraces));
+        }
+    }
+
+    public bool IsChoosing => Kind is null;
+    public bool HasChosen => Kind is not null;
+    public bool IsAligners => Kind == TreatmentKind.ClearAligners;
+    public bool IsBraces => Kind == TreatmentKind.FixedBraces;
+
+    public DateTime? LastVisitOn { get => _lastVisitOn; set => Set(ref _lastVisitOn, value); }
+
+    public string WeeksBetweenVisits { get => _weeksBetweenVisits; set => Set(ref _weeksBetweenVisits, value); }
 
     /// <summary>Raised once the treatment is saved, so the page can move on.</summary>
     public event EventHandler? Started;
@@ -62,13 +99,24 @@ public sealed class SetupViewModel : ObservableObject
     {
         if (_isBusy) return;
 
-        Error = Read(out var setup);
-        if (setup is null) return;
+        Func<Task>? start = null;
+        if (IsAligners)
+        {
+            Error = ReadAligners(out var setup);
+            if (setup is not null) start = () => _service.StartAlignersAsync(setup);
+        }
+        else if (IsBraces)
+        {
+            Error = ReadBraces(out var setup);
+            if (setup is not null) start = () => _service.StartBracesAsync(setup);
+        }
+
+        if (start is null) return;
 
         SetBusy(true);
         try
         {
-            await _service.StartAlignersAsync(setup);
+            await start();
             Started?.Invoke(this, EventArgs.Empty);
         }
         catch (DomainException e)
@@ -87,7 +135,7 @@ public sealed class SetupViewModel : ObservableObject
     }
 
     /// <returns>A message for the first field that cannot be read, or null.</returns>
-    private string? Read(out AlignerSetup? setup)
+    private string? ReadAligners(out AlignerSetup? setup)
     {
         setup = null;
 
@@ -104,6 +152,24 @@ public sealed class SetupViewModel : ObservableObject
         }
 
         setup = new AlignerSetup(DateOnly.FromDateTime(started), days, current, total, stock, AlertOnSecondToLast ? 1 : 0);
+        return null;
+    }
+
+    private string? ReadBraces(out BracesSetup? setup)
+    {
+        setup = null;
+
+        if (LastVisitOn is not { } lastVisit) return "Indique a data da última consulta.";
+
+        int? days = null;
+        if (!string.IsNullOrWhiteSpace(WeeksBetweenVisits))
+        {
+            if (!TryReadNumber(WeeksBetweenVisits, out var weeks) || weeks is < 2 or > 104)
+                return "As semanas entre consultas têm de ser de 2 a 104, ou ficar em branco.";
+            days = weeks * 7;
+        }
+
+        setup = new BracesSetup(DateOnly.FromDateTime(lastVisit), days);
         return null;
     }
 

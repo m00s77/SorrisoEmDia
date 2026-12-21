@@ -14,7 +14,7 @@ public sealed record AlignerChangeSnapshot(
 
 public sealed record AppointmentSnapshot(
     DateOnly LastVisitOn,
-    int IntervalDays,
+    int? IntervalDays,
     int BookAheadDays,
     DateTime? BookedFor,
     IReadOnlyList<Visit> History);

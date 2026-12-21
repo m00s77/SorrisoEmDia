@@ -3,7 +3,7 @@ using System.Runtime.CompilerServices;
 
 namespace SorrisoEmDia.Mobile.ViewModels;
 
-/// <summary>A few lines instead of a toolkit: enough for two screens.</summary>
+/// <summary>A few lines instead of a toolkit: enough for a few screens.</summary>
 public abstract class ObservableObject : INotifyPropertyChanged
 {
     public event PropertyChangedEventHandler? PropertyChanged;

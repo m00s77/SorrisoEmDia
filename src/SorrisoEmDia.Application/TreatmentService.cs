@@ -29,6 +29,47 @@ public sealed class TreatmentService(ITreatmentRepository repository, TimeProvid
         return treatment;
     }
 
+    public async Task<Treatment> StartBracesAsync(BracesSetup setup, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(setup);
+        EnsureNotInFuture(setup.LastVisitOn);
+
+        var treatment = Treatment.ForFixedBraces(new AppointmentPlan(setup.LastVisitOn, setup.IntervalDays));
+
+        await repository.SaveAsync(treatment, cancellationToken);
+        return treatment;
+    }
+
+    /// <summary>Books, or moves, the next visit. An aligner treatment gets its visits on the first booking.</summary>
+    public Task<Treatment> BookAppointmentAsync(DateTime when, CancellationToken cancellationToken = default) =>
+        UpdateAsync(
+            treatment =>
+            {
+                if (DateOnly.FromDateTime(when) < Today) throw new DomainException(DomainError.DateInPast);
+                AppointmentsOf(treatment).Book(when);
+            },
+            cancellationToken);
+
+    public Task<Treatment> CancelAppointmentAsync(CancellationToken cancellationToken = default) =>
+        UpdateAsync(treatment => AppointmentsOf(treatment, create: false).CancelBooking(), cancellationToken);
+
+    /// <summary>The user went to the booked visit. It is counted on its own day, which may be before today.</summary>
+    public Task<Treatment> ConfirmAppointmentAsync(CancellationToken cancellationToken = default) =>
+        UpdateAsync(
+            treatment =>
+            {
+                var plan = AppointmentsOf(treatment, create: false);
+                if (plan.BookedFor is not { } booked) throw new DomainException(DomainError.NoAppointmentBooked);
+
+                var day = DateOnly.FromDateTime(booked);
+                plan.Complete(day < Today ? day : Today);
+            },
+            cancellationToken);
+
+    /// <param name="days">Null when the dentist has no regular interval.</param>
+    public Task<Treatment> SetAppointmentIntervalAsync(int? days, CancellationToken cancellationToken = default) =>
+        UpdateAsync(treatment => AppointmentsOf(treatment).ChangeInterval(days), cancellationToken);
+
     public Task<Treatment> ConfirmChangeAsync(CancellationToken cancellationToken = default) =>
         UpdateAlignersAsync(plan => plan.Complete(Today), cancellationToken);
 
@@ -53,17 +94,31 @@ public sealed class TreatmentService(ITreatmentRepository repository, TimeProvid
             },
             cancellationToken);
 
-    private async Task<Treatment> UpdateAlignersAsync(Action<AlignerChangePlan> change, CancellationToken cancellationToken)
+    private Task<Treatment> UpdateAlignersAsync(Action<AlignerChangePlan> change, CancellationToken cancellationToken) =>
+        UpdateAsync(
+            treatment => change(treatment.Aligners ?? throw new InvalidOperationException("This treatment has no aligners.")),
+            cancellationToken);
+
+    private async Task<Treatment> UpdateAsync(Action<Treatment> change, CancellationToken cancellationToken)
     {
         var treatment = await repository.LoadAsync(cancellationToken)
             ?? throw new InvalidOperationException("No treatment has been set up.");
-        var plan = treatment.Aligners
-            ?? throw new InvalidOperationException("This treatment has no aligners.");
 
-        change(plan);
+        change(treatment);
 
         await repository.SaveAsync(treatment, cancellationToken);
         return treatment;
+    }
+
+    /// <param name="create">Aligner treatments start without visits. Booking or setting an interval adds them, counted from today.</param>
+    private AppointmentPlan AppointmentsOf(Treatment treatment, bool create = true)
+    {
+        if (treatment.Appointments is { } plan) return plan;
+        if (!create) throw new DomainException(DomainError.NoAppointmentBooked);
+
+        plan = new AppointmentPlan(Today, intervalDays: null);
+        treatment.Add(plan);
+        return plan;
     }
 
     private void EnsureNotInFuture(DateOnly date)

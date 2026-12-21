@@ -10,12 +10,15 @@ public sealed class AppointmentPlan : IReminderPlan
 {
     private readonly List<Visit> _history = [];
 
-    /// <param name="intervalDays">Days between visits, as told by the dentist.</param>
+    /// <param name="intervalDays">
+    /// Days between visits, as told by the dentist. Null when there is no regular interval:
+    /// the user only adds the visits the clinic books, and is never reminded to book.
+    /// </param>
     /// <param name="bookAheadDays">How long before the expected date to remind the user to book.</param>
-    public AppointmentPlan(DateOnly lastVisitOn, int intervalDays, int bookAheadDays = 14)
+    public AppointmentPlan(DateOnly lastVisitOn, int? intervalDays, int bookAheadDays = 14)
     {
-        if (intervalDays is < 1 or > 730 || bookAheadDays < 0 || bookAheadDays > intervalDays)
-            throw new DomainException(DomainError.InvalidInterval);
+        if (bookAheadDays < 0) throw new DomainException(DomainError.InvalidInterval);
+        EnsureValidInterval(intervalDays, bookAheadDays);
 
         LastVisitOn = lastVisitOn;
         IntervalDays = intervalDays;
@@ -23,7 +26,7 @@ public sealed class AppointmentPlan : IReminderPlan
     }
 
     public DateOnly LastVisitOn { get; private set; }
-    public int IntervalDays { get; }
+    public int? IntervalDays { get; private set; }
     public int BookAheadDays { get; }
 
     /// <summary>Local date and time at the clinic. Null while nothing is booked.</summary>
@@ -31,7 +34,8 @@ public sealed class AppointmentPlan : IReminderPlan
 
     public IReadOnlyList<Visit> History => _history;
 
-    public DateOnly ExpectedOn => LastVisitOn.AddDays(IntervalDays);
+    /// <summary>When the next visit should be, counted from the last one. Null without a regular interval.</summary>
+    public DateOnly? ExpectedOn => IntervalDays is { } days ? LastVisitOn.AddDays(days) : null;
 
     public DateOnly? NextDue => BookedFor is { } booked ? DateOnly.FromDateTime(booked) : ExpectedOn;
 
@@ -39,8 +43,10 @@ public sealed class AppointmentPlan : IReminderPlan
     {
         if (BookedFor is not { } booked)
         {
-            var bookFrom = ExpectedOn.AddDays(-BookAheadDays);
-            if (today >= bookFrom) yield return new Alert(AlertKind.BookAppointment, ExpectedOn, bookFrom);
+            if (ExpectedOn is not { } expected) yield break;
+
+            var bookFrom = expected.AddDays(-BookAheadDays);
+            if (today >= bookFrom) yield return new Alert(AlertKind.BookAppointment, expected, bookFrom);
             yield break;
         }
 
@@ -62,6 +68,13 @@ public sealed class AppointmentPlan : IReminderPlan
     {
         if (BookedFor is null) throw new DomainException(DomainError.NoAppointmentBooked);
         BookedFor = null;
+    }
+
+    /// <summary>Null stops the reminders to book. A booked visit stays booked.</summary>
+    public void ChangeInterval(int? days)
+    {
+        EnsureValidInterval(days, BookAheadDays);
+        IntervalDays = days;
     }
 
     public AppointmentSnapshot ToSnapshot() => new(LastVisitOn, IntervalDays, BookAheadDays, BookedFor, [.. _history]);
@@ -86,5 +99,10 @@ public sealed class AppointmentPlan : IReminderPlan
         _history.Add(new Visit(on, string.IsNullOrWhiteSpace(notes) ? null : notes.Trim()));
         LastVisitOn = on;
         BookedFor = null;
+    }
+
+    private static void EnsureValidInterval(int? days, int bookAheadDays)
+    {
+        if (days is { } d && (d is < 1 or > 730 || bookAheadDays > d)) throw new DomainException(DomainError.InvalidInterval);
     }
 }

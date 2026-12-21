@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using SorrisoEmDia.Application;
 using SorrisoEmDia.Domain;
 
 namespace SorrisoEmDia.Infrastructure;
@@ -29,6 +30,29 @@ internal static class TreatmentJson
 
 internal sealed record StoredTreatment(int Version, TreatmentSnapshot Treatment);
 
+/// <summary>Same idea as <see cref="TreatmentJson"/>, with its own version.</summary>
+internal static class ContactsJson
+{
+    public const int CurrentVersion = 1;
+
+    public static string Write(ContactDetails contacts) =>
+        JsonSerializer.Serialize(new StoredContacts(CurrentVersion, contacts), StoredJsonContext.Default.StoredContacts);
+
+    public static ContactDetails Read(string json)
+    {
+        var stored = JsonSerializer.Deserialize(json, StoredJsonContext.Default.StoredContacts)
+            ?? throw new DomainException(DomainError.InvalidSnapshot);
+
+        if (stored.Version is < 1 or > CurrentVersion || stored.Details is not { User: not null, Clinic: not null } contacts)
+            throw new DomainException(DomainError.InvalidSnapshot);
+
+        return contacts;
+    }
+}
+
+internal sealed record StoredContacts(int Version, ContactDetails Details);
+
 [JsonSourceGenerationOptions(UseStringEnumConverter = true)]
 [JsonSerializable(typeof(StoredTreatment))]
+[JsonSerializable(typeof(StoredContacts))]
 internal sealed partial class StoredJsonContext : JsonSerializerContext;

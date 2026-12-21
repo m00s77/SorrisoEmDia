@@ -105,6 +105,21 @@
       <Setter Property="BackgroundColor" Value="{StaticResource GroundDeep}" />
       <Setter Property="Keyboard" Value="Numeric" />
     </Style>
+    <Style x:Key="TextField" TargetType="Entry" BasedOn="{StaticResource Field}">
+      <Setter Property="Keyboard" Value="Text" />
+    </Style>
+    <Style x:Key="Card" TargetType="Border">
+      <Setter Property="BackgroundColor" Value="{StaticResource GroundDeep}" />
+      <Setter Property="StrokeThickness" Value="0" />
+      <Setter Property="StrokeShape" Value="RoundRectangle 20" />
+      <Setter Property="Padding" Value="20" />
+    </Style>
+    <Style x:Key="CardTitle" TargetType="Label">
+      <Setter Property="FontSize" Value="15" />
+      <Setter Property="FontAttributes" Value="Bold" />
+      <Setter Property="TextColor" Value="{StaticResource Soft}" />
+      <Setter Property="VerticalOptions" Value="Center" />
+    </Style>
     <Style x:Key="Notice" TargetType="Border">
       <Setter Property="BackgroundColor" Value="{StaticResource Accent}" />
       <Setter Property="StrokeThickness" Value="0" />

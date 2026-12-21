@@ -10,41 +10,68 @@
     <ScrollView>
       <VerticalStackLayout Padding="24" Spacing="8">
         <Label Text="Vamos começar" Style="{StaticResource Title}" SemanticProperties.HeadingLevel="Level1" />
-        <Label Text="Use o plano que o dentista lhe deu. Pode acertar tudo mais tarde." Style="{StaticResource Caption}" Margin="0,0,0,16" />
 
-        <Label Text="Dias por alinhador" Style="{StaticResource Body}" />
-        <Entry Text="{Binding DaysPerAligner}" Style="{StaticResource Field}" />
+        <!-- Step 1: the kind of treatment. -->
+        <VerticalStackLayout Spacing="12" IsVisible="{Binding IsChoosing}">
+          <Label Text="Que tratamento está a fazer?" Style="{StaticResource Caption}" Margin="0,0,0,16" />
+          <Button Text="Alinhadores" Command="{Binding ChooseAlignersCommand}" Style="{StaticResource Primary}" />
+          <Button Text="Aparelho fixo" Command="{Binding ChooseBracesCommand}" Style="{StaticResource Primary}" />
+        </VerticalStackLayout>
 
-        <Label Text="Número do alinhador que está a usar" Style="{StaticResource Body}" Margin="0,12,0,0" />
-        <Entry Text="{Binding CurrentNumber}" Style="{StaticResource Field}" />
+        <!-- Step 2a: aligners. -->
+        <VerticalStackLayout Spacing="8" IsVisible="{Binding IsAligners}">
+          <Label Text="Use o plano que o dentista lhe deu. Pode acertar tudo mais tarde nas definições." Style="{StaticResource Caption}" Margin="0,0,0,16" />
 
-        <Label Text="Quando começou este alinhador" Style="{StaticResource Body}" Margin="0,12,0,0" />
-        <!-- Reflection binding: DatePicker.Date and the view model use different nullability across MAUI versions. -->
-        <DatePicker x:DataType="{x:Null}"
-                    Date="{Binding StartedOn}"
-                    MaximumDate="{Binding Today}"
-                    Format="d MMMM yyyy"
-                    FontSize="17"
-                    TextColor="{StaticResource Ink}" />
+          <Label Text="Dias por alinhador" Style="{StaticResource Body}" />
+          <Entry Text="{Binding DaysPerAligner}" Style="{StaticResource Field}" />
 
-        <Label Text="Total de alinhadores do tratamento" Style="{StaticResource Body}" Margin="0,12,0,0" />
-        <Entry Text="{Binding TotalAligners}" Placeholder="Se não souber, deixe em branco" Style="{StaticResource Field}" />
+          <Label Text="Número do alinhador que está a usar" Style="{StaticResource Body}" Margin="0,12,0,0" />
+          <Entry Text="{Binding CurrentNumber}" Style="{StaticResource Field}" />
 
-        <Label Text="Alinhadores por usar, em casa" Style="{StaticResource Body}" Margin="0,12,0,0" />
-        <Entry Text="{Binding Stock}" Style="{StaticResource Field}" />
+          <Label Text="Quando começou este alinhador" Style="{StaticResource Body}" Margin="0,12,0,0" />
+          <DatePicker Date="{Binding StartedOn}"
+                      MaximumDate="{Binding Today}"
+                      Format="d MMMM yyyy"
+                      FontSize="17"
+                      TextColor="{StaticResource Ink}" />
 
-        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Margin="0,12,0,0">
-          <Label Text="Avisar já no penúltimo alinhador" Style="{StaticResource Body}" VerticalOptions="Center" />
-          <Switch Grid.Column="1" IsToggled="{Binding AlertOnSecondToLast}" OnColor="{StaticResource Accent}" />
-        </Grid>
+          <Label Text="Total de alinhadores do tratamento" Style="{StaticResource Body}" Margin="0,12,0,0" />
+          <Entry Text="{Binding TotalAligners}" Placeholder="Se não souber, deixe em branco" Style="{StaticResource Field}" />
 
-        <Label Text="{Binding Error}" IsVisible="{Binding HasError}" Style="{StaticResource ErrorText}" Margin="0,12,0,0" />
+          <Label Text="Alinhadores por usar, em casa" Style="{StaticResource Body}" Margin="0,12,0,0" />
+          <Entry Text="{Binding Stock}" Style="{StaticResource Field}" />
 
-        <Button Text="Começar"
-                Command="{Binding StartCommand}"
-                IsEnabled="{Binding IsNotBusy}"
-                Style="{StaticResource Primary}"
-                Margin="0,16,0,0" />
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Margin="0,12,0,0">
+            <Label Text="Avisar já no penúltimo alinhador" Style="{StaticResource Body}" VerticalOptions="Center" />
+            <Switch Grid.Column="1" IsToggled="{Binding AlertOnSecondToLast}" OnColor="{StaticResource Accent}" />
+          </Grid>
+        </VerticalStackLayout>
+
+        <!-- Step 2b: fixed braces. -->
+        <VerticalStackLayout Spacing="8" IsVisible="{Binding IsBraces}">
+          <Label Text="O dentista ajusta o aparelho nas consultas. A app lembra quando marcar e quando ir." Style="{StaticResource Caption}" Margin="0,0,0,16" />
+
+          <Label Text="Data da última consulta" Style="{StaticResource Body}" />
+          <DatePicker Date="{Binding LastVisitOn}"
+                      MaximumDate="{Binding Today}"
+                      Format="d MMMM yyyy"
+                      FontSize="17"
+                      TextColor="{StaticResource Ink}" />
+
+          <Label Text="De quantas em quantas semanas tem consulta" Style="{StaticResource Body}" Margin="0,12,0,0" />
+          <Entry Text="{Binding WeeksBetweenVisits}" Placeholder="Se não for regular, deixe em branco" Style="{StaticResource Field}" />
+        </VerticalStackLayout>
+
+        <VerticalStackLayout Spacing="8" IsVisible="{Binding HasChosen}">
+          <Label Text="{Binding Error}" IsVisible="{Binding HasError}" Style="{StaticResource ErrorText}" Margin="0,12,0,0" />
+
+          <Button Text="Começar"
+                  Command="{Binding StartCommand}"
+                  IsEnabled="{Binding IsNotBusy}"
+                  Style="{StaticResource Primary}"
+                  Margin="0,16,0,0" />
+          <Button Text="Voltar" Command="{Binding BackCommand}" Style="{StaticResource Secondary}" />
+        </VerticalStackLayout>
       </VerticalStackLayout>
     </ScrollView>
   </Grid>

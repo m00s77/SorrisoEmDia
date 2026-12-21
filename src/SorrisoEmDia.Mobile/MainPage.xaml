@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" ?>
+<!-- Only what matters day to day. Everything else is behind the settings button. -->
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:SorrisoEmDia.Mobile.ViewModels"
@@ -8,72 +9,67 @@
              BackgroundColor="{StaticResource Ground}">
   <Grid SafeAreaEdges="Container">
     <ScrollView>
-      <VerticalStackLayout Padding="24" Spacing="12">
+      <VerticalStackLayout Padding="24" Spacing="16">
+        <Grid ColumnDefinitions="*,Auto">
+          <Label Text="Sorriso em Dia" Style="{StaticResource Title}" VerticalOptions="Center" SemanticProperties.HeadingLevel="Level1" />
+          <!-- U+FE0E asks for the plain symbol, not the coloured emoji. -->
+          <Button Grid.Column="1" Text="&#x2699;&#xFE0E;" Clicked="OnSettingsClicked" Style="{StaticResource Round}"
+                  SemanticProperties.Description="Definições" />
+        </Grid>
+
         <Label Text="{Binding Error}" IsVisible="{Binding HasError}" Style="{StaticResource ErrorText}" />
 
-        <VerticalStackLayout Spacing="12" IsVisible="{Binding IsReady}">
-          <Label Text="{Binding Heading}" Style="{StaticResource Caption}" />
-          <Label Text="{Binding Hero}" Style="{StaticResource Hero}" SemanticProperties.HeadingLevel="Level1" />
-          <Label Text="{Binding Detail}" Style="{StaticResource Body}" />
-          <Label Text="{Binding StockText}" Style="{StaticResource Caption}" />
-
-          <Border Style="{StaticResource Notice}" IsVisible="{Binding NeedsRestock}">
-            <Label Text="{Binding RestockText}" FontSize="15" TextColor="{StaticResource OnAccent}" />
+        <VerticalStackLayout Spacing="16" IsVisible="{Binding IsReady}">
+          <!-- Next visit. -->
+          <Border Style="{StaticResource Card}">
+            <VerticalStackLayout Spacing="8">
+              <Grid ColumnDefinitions="*,Auto">
+                <Label Text="PRÓXIMA CONSULTA" Style="{StaticResource CardTitle}" SemanticProperties.HeadingLevel="Level2" />
+                <Button Grid.Column="1" Text="+" Clicked="OnAppointmentClicked" Style="{StaticResource Round}" BackgroundColor="{StaticResource Ground}"
+                        SemanticProperties.Description="Pedir, registar ou ligar para marcar uma consulta" />
+              </Grid>
+              <Label Text="{Binding AppointmentHero}" Style="{StaticResource Hero}" FontSize="36" />
+              <Label Text="{Binding AppointmentDetail}" Style="{StaticResource Body}" />
+              <Border Style="{StaticResource Notice}" IsVisible="{Binding ShouldBook}">
+                <Label Text="Está na altura de marcar a próxima consulta. Toque em + para pedir." FontSize="15" TextColor="{StaticResource OnAccent}" />
+              </Border>
+              <Button Text="Já fui à consulta" Command="{Binding ConfirmAppointmentCommand}" IsVisible="{Binding AppointmentPassed}"
+                      Style="{StaticResource Primary}" Margin="0,8,0,0" />
+            </VerticalStackLayout>
           </Border>
 
-          <Button Text="{Binding ConfirmText}"
-                  Command="{Binding ConfirmChangeCommand}"
-                  IsEnabled="{Binding CanConfirmChange}"
-                  IsVisible="{Binding IsActive}"
-                  Style="{StaticResource Primary}"
-                  Margin="0,8,0,0" />
-          <Button Text="Anular a troca de hoje"
-                  Command="{Binding UndoCommand}"
-                  IsVisible="{Binding CanUndo}"
-                  Style="{StaticResource Secondary}" />
+          <!-- Aligners in stock. -->
+          <Border Style="{StaticResource Card}" IsVisible="{Binding HasAligners}">
+            <VerticalStackLayout Spacing="8">
+              <Label Text="ALINHADORES EM STOCK" Style="{StaticResource CardTitle}" SemanticProperties.HeadingLevel="Level2" />
+              <HorizontalStackLayout Spacing="12">
+                <Label Text="{Binding StockValue}" Style="{StaticResource Hero}" />
+                <Label Text="{Binding StockDetail}" Style="{StaticResource Body}" VerticalOptions="Center" />
+              </HorizontalStackLayout>
+              <Border Style="{StaticResource Notice}" IsVisible="{Binding NeedsRestock}">
+                <Label Text="{Binding RestockText}" FontSize="15" TextColor="{StaticResource OnAccent}" />
+              </Border>
+            </VerticalStackLayout>
+          </Border>
 
-          <VerticalStackLayout Spacing="12" IsVisible="{Binding IsActive}">
-            <Label Text="Acertos" Style="{StaticResource Section}" />
-
-            <Grid ColumnDefinitions="*,44,64,44" ColumnSpacing="8">
-              <Label Text="Alinhadores em stock" Style="{StaticResource Body}" VerticalOptions="Center" />
-              <Button Grid.Column="1" Text="−" Command="{Binding StockLessCommand}" IsEnabled="{Binding CanLowerStock}"
-                      Style="{StaticResource Round}" SemanticProperties.Description="Menos um em stock" />
-              <Label Grid.Column="2" Text="{Binding StockValue}" Style="{StaticResource Value}" />
-              <Button Grid.Column="3" Text="+" Command="{Binding StockMoreCommand}"
-                      Style="{StaticResource Round}" SemanticProperties.Description="Mais um em stock" />
-            </Grid>
-
-            <Grid ColumnDefinitions="*,44,64,44" ColumnSpacing="8">
-              <Label Text="Dias por alinhador" Style="{StaticResource Body}" VerticalOptions="Center" />
-              <Button Grid.Column="1" Text="−" Command="{Binding DaysLessCommand}" IsEnabled="{Binding CanLowerDays}"
-                      Style="{StaticResource Round}" SemanticProperties.Description="Menos um dia por alinhador" />
-              <Label Grid.Column="2" Text="{Binding DaysValue}" Style="{StaticResource Value}" />
-              <Button Grid.Column="3" Text="+" Command="{Binding DaysMoreCommand}" IsEnabled="{Binding CanRaiseDays}"
-                      Style="{StaticResource Round}" SemanticProperties.Description="Mais um dia por alinhador" />
-            </Grid>
-
-            <Grid ColumnDefinitions="*,44,112,44" ColumnSpacing="8">
-              <Label Text="Aviso de stock" Style="{StaticResource Body}" VerticalOptions="Center" />
-              <Button Grid.Column="1" Text="−" Command="{Binding AlertLessCommand}" IsEnabled="{Binding CanLowerAlert}"
-                      Style="{StaticResource Round}" SemanticProperties.Description="Avisar mais tarde" />
-              <Label Grid.Column="2" Text="{Binding AlertValue}" Style="{StaticResource Value}" FontSize="15" />
-              <Button Grid.Column="3" Text="+" Command="{Binding AlertMoreCommand}" IsEnabled="{Binding CanRaiseAlert}"
-                      Style="{StaticResource Round}" SemanticProperties.Description="Avisar mais cedo" />
-            </Grid>
-
-            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-              <Label Text="Início deste alinhador" Style="{StaticResource Body}" VerticalOptions="Center" />
-              <!-- Reflection binding: DatePicker.Date and the view model use different nullability across MAUI versions. -->
-              <DatePicker Grid.Column="1"
-                          x:DataType="{x:Null}"
-                          Date="{Binding StartedOn}"
-                          MaximumDate="{Binding Today}"
-                          Format="d MMM yyyy"
-                          FontSize="17"
-                          TextColor="{StaticResource Ink}" />
-            </Grid>
-          </VerticalStackLayout>
+          <!-- Days to the change. -->
+          <Border Style="{StaticResource Card}" IsVisible="{Binding HasAligners}">
+            <VerticalStackLayout Spacing="8">
+              <Label Text="{Binding AlignerHeading, StringFormat='TROCA · {0}'}" Style="{StaticResource CardTitle}" SemanticProperties.HeadingLevel="Level2" />
+              <Label Text="{Binding Hero}" Style="{StaticResource Hero}" />
+              <Label Text="{Binding Detail}" Style="{StaticResource Body}" />
+              <Button Text="{Binding ConfirmText}"
+                      Command="{Binding ConfirmChangeCommand}"
+                      IsEnabled="{Binding CanConfirmChange}"
+                      IsVisible="{Binding IsActive}"
+                      Style="{StaticResource Primary}"
+                      Margin="0,8,0,0" />
+              <Button Text="Anular a troca de hoje"
+                      Command="{Binding UndoCommand}"
+                      IsVisible="{Binding CanUndo}"
+                      Style="{StaticResource Secondary}" />
+            </VerticalStackLayout>
+          </Border>
         </VerticalStackLayout>
       </VerticalStackLayout>
     </ScrollView>

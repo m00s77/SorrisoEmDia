@@ -11,13 +11,14 @@ App móvel para alinhadores dentários e aparelho fixo. É um projeto de portfó
 
 ## Estado
 
-A fase 1 está feita: domínio, testes xUnit e CI. Os 44 testes passam com o xUnit real em .NET 11, localmente e no GitHub Actions.
+A fase 1 está feita: domínio, testes xUnit e CI. Os 44 testes da fase 1 passaram com o xUnit real em .NET 11, localmente e no GitHub Actions.
 
 Fase 2:
 - Passo 1 (app MAUI mínima): confirmado no Pixel 9.
-- Passo 2 (tratamento guardado em SQLite cifrada): escrito fora do PC.
-- Passo 3 (configuração inicial e ecrã principal): escrito fora do PC.
-- Os passos 2 e 3 ainda não foram compilados nem instalados. Domínio, casos de uso e JSON passam os testes; SQLCipher e MAUI só no PC. **Antes de avançar: compilar, correr todos os testes e confirmar no Pixel 9 e no Galaxy A13.**
+- Passo 2 (tratamento guardado em SQLite cifrada): compilado e a abrir no Pixel 9.
+- Passo 3 (configuração inicial e ecrã principal): compilado e a abrir no Pixel 9.
+- Passo 3b (ADR 0005): ecrã principal só com consulta, stock e dias; definições à parte; escolha alinhadores/aparelho fixo; marcações com `+`; dados do utilizador e da clínica. Os 90 testes passam. No Pixel 9 vistos o ecrã principal, o menu `+`, a marcação e as definições. Falta ver no Galaxy A13 e a configuração inicial num telemóvel sem dados.
+- O Android avisa que `libe_sqlcipher.so` (arm64) não tem o segmento RELRO alinhado a 16 KB. Resolver antes de publicar.
 
 ## Equipamentos
 
@@ -50,8 +51,11 @@ Clean Architecture leve com MVVM: `Domain`, `Application`, `Infrastructure`, `Mo
 - Os erros de regra usam `DomainException` com `DomainError`.
 - Não usar MediatR, repositórios genéricos nem microserviços.
 - Dentro de `SorrisoEmDia.*`, `Application` é o namespace do projeto. Para a classe do MAUI, escrever `Microsoft.Maui.Controls.Application`.
-- Ecrãs em MVVM simples: `ObservableObject` próprio, sem toolkit. Navegação por Shell com duas rotas (`//main`, `//setup`).
-- Cada ação do ecrã passa pelo `TreatmentService`, que carrega, aplica uma regra e guarda. Se a regra recusa, nada é guardado.
+- Ecrãs em MVVM simples: `ObservableObject` e `PageViewModel` próprios, sem toolkit. Navegação por Shell: rotas raiz `//main` e `//setup`, e `settings` e `appointment` por cima da principal (ver `Routes`).
+- O ecrã principal mostra só consulta, stock e dias para a troca. Acertos e contactos ficam nas definições.
+- Cada ação do ecrã passa pelo `TreatmentService` (ou `ContactsService`), que carrega, aplica uma regra e guarda. Se a regra recusa, nada é guardado.
+- Os contactos (`ContactDetails`) guardam-se à parte do tratamento, numa tabela própria da mesma base cifrada (`EncryptedDatabase`).
+- Não usar `x:DataType="{x:Null}"`: o gerador de XAML do .NET 11 recusa-o. `DatePicker.Date` e `TimePicker.Time` já são anuláveis.
 - Textos só em português por agora. Ficam no ViewModel e em `ErrorMessages`, para passar a recursos quando entrar o inglês.
 - O tratamento guarda-se inteiro como JSON (`TreatmentSnapshot`) numa só linha da base de dados. Ver ADR 0004.
 

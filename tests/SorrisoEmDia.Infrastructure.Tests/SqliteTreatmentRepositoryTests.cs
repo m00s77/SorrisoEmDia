@@ -1,4 +1,5 @@
 using System.Text;
+using SorrisoEmDia.Application;
 using SorrisoEmDia.Domain;
 
 namespace SorrisoEmDia.Infrastructure.Tests;
@@ -15,9 +16,10 @@ public sealed class SqliteTreatmentRepositoryTests : IDisposable
     [Fact]
     public async Task Has_nothing_before_the_setup()
     {
-        await using var repository = Open(KeyA);
+        await using var database = Open(KeyA);
 
-        Assert.Null(await repository.LoadAsync());
+        Assert.Null(await new SqliteTreatmentRepository(database).LoadAsync());
+        Assert.Null(await new SqliteContactsRepository(database).LoadAsync());
     }
 
     [Fact]
@@ -26,15 +28,16 @@ public sealed class SqliteTreatmentRepositoryTests : IDisposable
         var plan = new AlignerChangePlan(new DateOnly(2026, 12, 19), 14, new Supply(5));
         var treatment = Treatment.ForClearAligners(plan);
 
-        await using (var repository = Open(KeyA))
+        await using (var database = Open(KeyA))
         {
+            var repository = new SqliteTreatmentRepository(database);
             await repository.SaveAsync(treatment);
             plan.Complete(new DateOnly(2027, 1, 2));
             await repository.SaveAsync(treatment);
         }
 
         await using var reopened = Open(KeyA);
-        var loaded = await reopened.LoadAsync();
+        var loaded = await new SqliteTreatmentRepository(reopened).LoadAsync();
 
         Assert.NotNull(loaded);
         Assert.Equal(TreatmentJsonTests.Snapshot(treatment), TreatmentJsonTests.Snapshot(loaded));
@@ -43,22 +46,44 @@ public sealed class SqliteTreatmentRepositoryTests : IDisposable
     [Fact]
     public async Task The_file_is_encrypted_and_needs_the_right_key()
     {
-        await using (var repository = Open(KeyA))
+        await using (var database = Open(KeyA))
         {
-            await repository.SaveAsync(Treatment.ForClearAligners(new AlignerChangePlan(new DateOnly(2026, 12, 19), 14, new Supply(5))));
+            await new SqliteTreatmentRepository(database).SaveAsync(
+                Treatment.ForClearAligners(new AlignerChangePlan(new DateOnly(2026, 12, 19), 14, new Supply(5))));
+            await new SqliteContactsRepository(database).SaveAsync(Details);
         }
 
         var header = Encoding.ASCII.GetString(File.ReadAllBytes(_path), 0, 15);
         Assert.NotEqual("SQLite format 3", header);
 
+        Assert.DoesNotContain("Ana Silva", Encoding.UTF8.GetString(File.ReadAllBytes(_path)));
+
         await using var wrongKey = Open(KeyB);
-        await Assert.ThrowsAnyAsync<Exception>(() => wrongKey.LoadAsync());
+        await Assert.ThrowsAnyAsync<Exception>(() => new SqliteTreatmentRepository(wrongKey).LoadAsync());
     }
+
+    [Fact]
+    public async Task Contacts_are_kept_apart_from_the_treatment()
+    {
+        await using (var database = Open(KeyA))
+        {
+            await new SqliteContactsRepository(database).SaveAsync(Details);
+        }
+
+        await using var reopened = Open(KeyA);
+
+        Assert.Equal(Details, await new SqliteContactsRepository(reopened).LoadAsync());
+        Assert.Null(await new SqliteTreatmentRepository(reopened).LoadAsync());
+    }
+
+    private static readonly ContactDetails Details = new(
+        new UserProfile("Ana Silva", "912 345 678"),
+        new ClinicContact("Clínica Sorriso", "Rua Direita 1, Lisboa", "Dra. Marta", "210 000 000", "geral@clinica.example"));
 
     private static readonly byte[] KeyA = [.. Enumerable.Range(1, 32).Select(i => (byte)i)];
     private static readonly byte[] KeyB = [.. Enumerable.Range(101, 32).Select(i => (byte)i)];
 
-    private SqliteTreatmentRepository Open(byte[] key) => new(_path, new FixedKey(key));
+    private EncryptedDatabase Open(byte[] key) => new(_path, new FixedKey(key));
 
     private sealed class FixedKey(byte[] key) : IDatabaseKeyProvider
     {

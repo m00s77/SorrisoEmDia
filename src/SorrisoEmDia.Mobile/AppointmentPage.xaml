@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:SorrisoEmDia.Mobile.ViewModels"
+             x:Class="SorrisoEmDia.Mobile.AppointmentPage"
+             x:DataType="vm:AppointmentViewModel"
+             Title="{Binding Title}"
+             Shell.NavBarIsVisible="True"
+             Shell.ForegroundColor="{StaticResource Ink}"
+             Shell.TitleColor="{StaticResource Ink}"
+             BackgroundColor="{StaticResource Ground}">
+  <Grid SafeAreaEdges="Container">
+    <ScrollView>
+      <VerticalStackLayout Padding="24,8,24,24" Spacing="8">
+        <Label Text="O dia e a hora que a clínica lhe deu." Style="{StaticResource Caption}" Margin="0,0,0,16" />
+
+        <Label Text="Dia" Style="{StaticResource Body}" />
+        <DatePicker Date="{Binding Date}"
+                    MinimumDate="{Binding Today}"
+                    Format="dddd, d 'de' MMMM yyyy"
+                    FontSize="17"
+                    TextColor="{StaticResource Ink}" />
+
+        <Label Text="Hora" Style="{StaticResource Body}" Margin="0,12,0,0" />
+        <TimePicker Time="{Binding Time}"
+                    Format="HH:mm"
+                    FontSize="17"
+                    TextColor="{StaticResource Ink}" />
+
+        <Label Text="{Binding Error}" IsVisible="{Binding HasError}" Style="{StaticResource ErrorText}" Margin="0,12,0,0" />
+
+        <Button Text="Guardar marcação"
+                Command="{Binding SaveCommand}"
+                IsEnabled="{Binding IsNotBusy}"
+                Style="{StaticResource Primary}"
+                Margin="0,16,0,0" />
+      </VerticalStackLayout>
+    </ScrollView>
+  </Grid>
+</ContentPage>

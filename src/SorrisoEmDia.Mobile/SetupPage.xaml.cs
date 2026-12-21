@@ -8,6 +8,6 @@ public partial class SetupPage : ContentPage
     {
         InitializeComponent();
         BindingContext = viewModel;
-        viewModel.Started += async (_, _) => await Shell.Current.GoToAsync("//main");
+        viewModel.Started += async (_, _) => await Shell.Current.GoToAsync(Routes.Main);
     }
 }

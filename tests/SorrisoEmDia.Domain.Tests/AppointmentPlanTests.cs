@@ -72,4 +72,38 @@ public class AppointmentPlanTests
         Expect.Error(DomainError.InvalidInterval, () => new AppointmentPlan(LastVisit, 0));
         Expect.Error(DomainError.InvalidInterval, () => new AppointmentPlan(LastVisit, 7, bookAheadDays: 8));
     }
+
+    [Fact]
+    public void Without_a_regular_interval_only_booked_visits_are_followed()
+    {
+        var plan = new AppointmentPlan(LastVisit, intervalDays: null);
+
+        Assert.Null(plan.ExpectedOn);
+        Assert.Null(plan.NextDue);
+        Assert.Empty(plan.AlertsFor(LastVisit.AddDays(400)));
+
+        plan.Book(Booking);
+
+        Assert.Equal(BookingDay, plan.NextDue);
+        Expect.Kinds([AlertKind.AppointmentTomorrow], plan.AlertsFor(BookingDay.AddDays(-1)));
+
+        plan.Complete(BookingDay);
+
+        Assert.Null(plan.NextDue);
+    }
+
+    [Fact]
+    public void The_interval_can_be_changed_or_removed()
+    {
+        var plan = EverySixWeeks();
+
+        plan.ChangeInterval(28);
+        Assert.Equal(LastVisit.AddDays(28), plan.ExpectedOn);
+
+        plan.ChangeInterval(null);
+        Assert.Null(plan.ExpectedOn);
+
+        Expect.Error(DomainError.InvalidInterval, () => plan.ChangeInterval(7));
+        Expect.Error(DomainError.InvalidInterval, () => plan.ChangeInterval(731));
+    }
 }

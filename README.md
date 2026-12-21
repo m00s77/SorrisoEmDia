@@ -1,17 +1,68 @@
+<p align="center">
+  <img src="docs/logo.svg" alt="Sorriso em dia" width="360">
+</p>
+
+<p align="center">
+  <a href="https://github.com/m00s77/SorrisoEmDia/releases/latest"><img src="https://img.shields.io/github/v/release/m00s77/SorrisoEmDia?label=vers%C3%A3o" alt="Última versão"></a>
+  <a href="https://github.com/m00s77/SorrisoEmDia/actions/workflows/ci.yml"><img src="https://github.com/m00s77/SorrisoEmDia/actions/workflows/ci.yml/badge.svg" alt="Testes"></a>
+  <a href="https://github.com/m00s77/SorrisoEmDia/actions/workflows/ios.yml"><img src="https://github.com/m00s77/SorrisoEmDia/actions/workflows/ios.yml/badge.svg" alt="iOS no simulador"></a>
+  <img src="https://img.shields.io/badge/Android-8.0%2B-3DDC84" alt="Android 8.0 ou superior">
+  <img src="https://img.shields.io/badge/iOS-16%2B-lightgrey" alt="iOS 16 ou superior">
+</p>
+
 # Sorriso em Dia
 
-![Sorriso em dia](docs/logo.svg)
+App para quem usa alinhadores dentários ou aparelho fixo. Avisa quando trocar de alinhador, quando ir à consulta e quando pedir mais alinhadores, antes de acabarem.
 
-App para quem usa alinhadores dentários ou aparelho fixo. Avisa quando trocar, quando ir à consulta e quando pedir mais alinhadores, antes de acabarem.
+Os dados ficam só no telemóvel, numa base de dados cifrada. Não há conta, servidor, publicidade nem estatísticas. A app lembra o plano dado pelo dentista; não dá conselhos clínicos.
 
-Os dados ficam só no telemóvel. Não há conta nem servidor. A app lembra o plano dado pelo dentista; não dá conselhos clínicos.
+<p align="center">
+  <img src="docs/capturas/principal.png" alt="Ecrã principal: dias para a troca, próxima consulta e stock" width="200">
+  <img src="docs/capturas/stock.png" alt="Folha para somar os alinhadores recebidos" width="200">
+  <img src="docs/capturas/dentista.png" alt="Separador Dentista com a clínica" width="200">
+  <img src="docs/capturas/opcoes.png" alt="Separador Opções com avisos, widget e cópia de segurança" width="200">
+</p>
+
+<p align="center"><sub>Capturas da versão 0.3.0 no Android, com dados fictícios.</sub></p>
+
+## Descarregar
+
+### Android
+
+Na [última release](https://github.com/m00s77/SorrisoEmDia/releases/latest), descarregue o ficheiro `.apk` no telemóvel e abra-o. O Android pede para permitir a instalação a partir do navegador ou da app de ficheiros.
+
+- Android 8.0 ou superior, de 32 ou 64 bits.
+- O APK das releases é assinado com uma chave de teste. Quando a app chegar à Google Play, será preciso desinstalar esta versão antes de instalar a da loja. Faça antes uma cópia de segurança (Definições, Opções) para não perder os dados.
+
+### iOS
+
+A app também está apta para iOS: compila do mesmo projeto e, a cada alteração, é instalada e testada no simulador do iPhone ([workflow iOS](https://github.com/m00s77/SorrisoEmDia/actions/workflows/ios.yml)). Ainda não há `.ipa` nas releases: instalar num iPhone exige uma assinatura com conta Apple Developer. No iOS não há widget.
+
+<p align="center">
+  <img src="docs/capturas/ios-configuracao.png" alt="Configuração inicial no simulador do iPhone" width="200">
+</p>
+
+## O que faz
+
+- **Troca do alinhador**: dias que faltam, confirmação da troca, anular e corrigir datas. Pode começar a meio do tratamento.
+- **Consultas**: pedir marcação por SMS, WhatsApp ou email já preenchidos, registar, pôr no calendário e confirmar.
+- **Stock**: avisa quando está a acabar; tocar soma os alinhadores recebidos.
+- **Avisos** locais à hora escolhida, também depois de reiniciar o telemóvel.
+- **Dentista**: contactos da clínica, pesquisa no OpenStreetMap, mapa e direções.
+- **Documentos**: plano, faturas e receitas guardados cifrados.
+- **Cópia de segurança** num ficheiro protegido por palavra-passe, para mudar de telemóvel.
+- **Widget** no Android com os dias para a troca.
+
+Política de privacidade: [docs/privacidade.md](docs/privacidade.md).
 
 ## Estado
 
 - [x] **Fase 1:** regras de trocas, consultas, stock e notificações, com testes e CI
-- [ ] **Fase 2:** app .NET MAUI para Android: configuração inicial, ecrã principal, definições, marcações, notificações locais, widget e SQLite cifrada feitos; falta o APK no CI
-- [ ] **Fase 3:** perfil, clínica e pedido de alinhadores por mensagem ou email
-- [ ] **Fase 4:** widget, fotos privadas e cópia de segurança
+- [x] **Fase 2:** app .NET MAUI: configuração inicial, ecrã principal, definições, marcações, notificações locais, widget e SQLite cifrada
+- [x] **Produção:** cópia de segurança, assinatura para a Google Play, política de privacidade, iOS no simulador
+- [ ] **Fase 3:** pedido de alinhadores por mensagem ou email
+- [ ] **Fase 4:** fotos privadas
+- [ ] **Lojas:** teste fechado na Google Play; App Store quando houver conta Apple
 
 ## Correr os testes
 
@@ -23,12 +74,20 @@ dotnet test tests/SorrisoEmDia.Application.Tests
 dotnet test tests/SorrisoEmDia.Infrastructure.Tests
 ```
 
-## Instalar no telemóvel
+## Compilar a app
 
-Requer a workload `maui-android` e um Android 8 ou superior, de 32 ou 64 bits, ligado por USB, com a depuração USB ativa.
+**Android.** Requer a workload `maui-android` e um telemóvel ligado por USB, com a depuração USB ativa:
 
 ```
 dotnet build src/SorrisoEmDia.Mobile -t:Run
+```
+
+Para a Google Play, ver [docs/publicacao.md](docs/publicacao.md).
+
+**iOS.** Requer um Mac com o Xcode e a workload `maui-ios`:
+
+```
+dotnet build src/SorrisoEmDia.Mobile -p:MobilePlatform=ios -p:RuntimeIdentifier=iossimulator-arm64
 ```
 
 A pesquisa de clínica usa o OpenStreetMap. Para usar o Google Places, copie `src/SorrisoEmDia.Mobile/secrets.local.props.example` para `secrets.local.props` (ignorado pelo git) e escreva a chave. Ver o [ADR 0008](docs/adr/0008-pesquisa-de-clinica.md).
@@ -39,7 +98,7 @@ A pesquisa de clínica usa o OpenStreetMap. Para usar o Google Places, copie `sr
 src/SorrisoEmDia.Domain          regras de negócio, sem dependências
 src/SorrisoEmDia.Application     casos de uso, usados pelos ecrãs
 src/SorrisoEmDia.Infrastructure  base de dados cifrada (formato SQLCipher 4) e pesquisa de clínica
-src/SorrisoEmDia.Mobile          app .NET MAUI para Android
+src/SorrisoEmDia.Mobile          app .NET MAUI para Android e iOS (Platforms/Android, Platforms/iOS)
 tests/                           testes xUnit de cada projeto
 docs/adr                         decisões de arquitetura
 ```
@@ -58,6 +117,8 @@ docs/adr                         decisões de arquitetura
 | `EncryptedDatabase` | Ligação à base de dados cifrada, partilhada pelos repositórios |
 | `SqliteTreatmentRepository` | Guarda o tratamento na base de dados cifrada |
 | `SqliteContactsRepository` | Guarda os contactos, à parte do tratamento |
+| `DocumentService` | Documentos do tratamento, cifrados na base de dados |
+| `BackupService` | Cria e repõe a cópia de segurança protegida por palavra-passe |
 
 ## Decisões
 
@@ -70,6 +131,8 @@ docs/adr                         decisões de arquitetura
 - [0007: SQLite3 Multiple Ciphers em vez de bundle_e_sqlcipher](docs/adr/0007-sqlite3-multiple-ciphers.md)
 - [0008: Pesquisa de clínica com OpenStreetMap e Google Places opcional](docs/adr/0008-pesquisa-de-clinica.md)
 - [0009: Documentos do tratamento guardados na base de dados cifrada](docs/adr/0009-documentos-do-tratamento.md)
+- [0010: Cópia de segurança própria e dados ilegíveis](docs/adr/0010-copia-de-seguranca-e-dados-ilegiveis.md)
+- [0011: iOS a partir do mesmo projeto, testado no simulador](docs/adr/0011-ios.md)
 
 ## Versões
 

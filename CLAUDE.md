@@ -8,6 +8,7 @@ App móvel para alinhadores dentários e aparelho fixo. É um projeto de portfó
 - `dotnet test tests/SorrisoEmDia.Application.Tests`
 - `dotnet test tests/SorrisoEmDia.Infrastructure.Tests` (SQLite3 Multiple Ciphers real, no formato SQLCipher 4, num ficheiro temporário)
 - `dotnet build src/SorrisoEmDia.Mobile -t:Run` (instala e abre no Android ligado por USB)
+- `dotnet build src/SorrisoEmDia.Mobile -p:MobilePlatform=ios` (iOS; no Windows só confirma o C#, a app completa compila no Mac do workflow `ios.yml`)
 - `dotnet publish src/SorrisoEmDia.Mobile -f net11.0-android -c Release -o publish` (AAB para a Google Play; assinatura em `docs/publicacao.md`)
 
 ## Estado
@@ -19,6 +20,7 @@ Fase 2:
 - Passo 2 (tratamento guardado em SQLite cifrada): compilado e a abrir no Pixel 9.
 - Passo 3 (configuração inicial e ecrã principal): compilado e a abrir no Pixel 9.
 - Passo 3b (ADR 0005): ecrã principal e definições separados, escolha alinhadores/aparelho fixo, marcações com `+`, contactos.
+- Versão 0.3.0: produção (ADR 0010) e iOS no simulador (ADR 0011). Release no GitHub com o APK assinado com a chave de depuração.
 - Versão 0.2.0 (ADR 0006 e 0007): ecrã principal com troca, consulta (`+` em baixo à direita) e stock (tocar soma os recebidos), confirmação da troca, versão e link no fundo; definições com separadores Eu, Dentista, Tratamento e Opções; notificações locais por tipo; marcação para o calendário; widget da troca; SQLite3 Multiple Ciphers (corrige o aviso de 16 KB). Os testes passam. Instalado no Pixel 9: aviso de 16 KB desaparecido, dados antigos abertos, alarmes agendados.
 - Por confirmar: notificação a aparecer de facto, widget no ecrã principal, calendário e definições com separadores no Pixel 9; tudo no Galaxy A13. A configuração inicial num telemóvel sem dados já foi vista na cópia de teste.
 - Documentos no separador Tratamento (ADR 0009): cifrados na base de dados, até 20 MB. Anexar e apagar ainda por experimentar no telemóvel.
@@ -44,7 +46,7 @@ Fase 2:
 - Widget Android minimalista. A app propõe fixá-lo (`RequestPinAppWidget`) e o utilizador aceita.
 - Português e inglês, textos grandes e leitor de ecrã.
 
-Fora da versão 1: conta, servidor, sincronização, elásticos, contenção, iOS e app para Wear OS.
+Fora da versão 1: conta, servidor, sincronização, elásticos, contenção, widget no iOS e app para Wear OS. O iOS compila do mesmo projeto e é testado no simulador (ADR 0011); falta conta Apple para o `.ipa`.
 
 ## Arquitetura
 
@@ -61,7 +63,7 @@ Clean Architecture leve com MVVM: `Domain`, `Application`, `Infrastructure`, `Mo
 - O ecrã principal mostra só consulta, stock e dias para a troca. Acertos e contactos ficam nas definições.
 - Cada ação do ecrã passa pelo `TreatmentService` (ou `ContactsService`), que carrega, aplica uma regra e guarda. Se a regra recusa, nada é guardado.
 - Versões: `ApplicationDisplayVersion` (SemVer) e `ApplicationVersion` (inteiro, sobe a cada APK para a Google Play) no `SorrisoEmDia.Mobile.csproj`. Atualizar o `CHANGELOG.md` a cada versão.
-- Código só do Android fica em `Platforms/Android`, por trás de interfaces em `Services` (`ICalendarLauncher`, `ITreatmentWidget`, `INotificationScheduler`), para um dia haver iOS.
+- Código de cada plataforma fica em `Platforms/Android` e `Platforms/iOS`, por trás de interfaces em `Services` (`ICalendarLauncher`, `ITreatmentWidget`, `INotificationScheduler`, `INotificationPermission`, `IBackupFileSaver`), registadas por plataforma no `MauiProgram`. Ver ADR 0011.
 - Recetores e widget têm nomes Java fixos (`pt.sorrisoemdia.app.*`). Não os mudar: um widget já colocado deixaria de funcionar.
 - Os contactos (`ContactDetails`) guardam-se à parte do tratamento, numa tabela própria da mesma base cifrada (`EncryptedDatabase`). Os documentos também, uma linha por ficheiro (`SqliteDocumentStore`).
 - Não usar `x:DataType="{x:Null}"`: o gerador de XAML do .NET 11 recusa-o. `DatePicker.Date` e `TimePicker.Time` já são anuláveis.

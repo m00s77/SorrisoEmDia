@@ -2,8 +2,9 @@
 
 Versões em [SemVer](https://semver.org/lang/pt-BR/): `ApplicationDisplayVersion` no projeto Mobile. O `ApplicationVersion` é um número inteiro que sobe a cada APK enviado para a Google Play.
 
-## Por publicar
+## 0.3.0 (3)
 
+- iOS: a app compila do mesmo projeto e é testada no simulador do iPhone a cada alteração (ADR 0011). Notificações locais, calendário, cópia de segurança e roda de números com os componentes do iOS. Sem widget no iOS, por agora, e sem `.ipa` até haver conta Apple Developer. Sem autorização para notificações no iOS, a app não agenda avisos e não falha ao guardar.
 - Cópia de segurança com palavra-passe, em Definições, Opções: guarda o tratamento, os contactos e os documentos num ficheiro cifrado, no sítio que o utilizador escolher. Repõe-se no mesmo sítio ou na configuração inicial de um telemóvel novo. Ver ADR 0010.
 - Os dados deixam de poder sair do telemóvel pela cópia automática do Android ou pela transferência entre telemóveis.
 - Quando os dados guardados já não se conseguem abrir (chave perdida), a app explica o que aconteceu e oferece "Começar de novo", em vez de repetir o erro.

@@ -3,6 +3,7 @@ name: iOS
 # Builds the iOS app on a Mac and tries it in the iPhone simulator: it must start, show the setup screen,
 # and pass the checks in Platforms/iOS/SmokeTest.cs (encrypted database, Keychain, backup, notifications).
 # No Apple account is needed for the simulator; a signed .ipa will need one.
+# The xcode-27 image has the Xcode that .NET 11 for iOS requires.
 
 on:
   push:
@@ -19,7 +20,7 @@ concurrency:
 
 jobs:
   simulator:
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
@@ -27,7 +28,9 @@ jobs:
       - name: Use the newest Xcode
         run: |
           ls -d /Applications/Xcode*.app
-          XCODE=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
+          # .NET for iOS names the Xcode it needs; this is the version the workload asked for.
+          XCODE=/Applications/Xcode_27.3.app
+          [ -d "$XCODE" ] || XCODE=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
           sudo xcode-select -s "$XCODE"
           xcodebuild -version
 

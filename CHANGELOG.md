@@ -2,6 +2,13 @@
 
 Versões em [SemVer](https://semver.org/lang/pt-BR/): `ApplicationDisplayVersion` no projeto Mobile. O `ApplicationVersion` é um número inteiro que sobe a cada APK enviado para a Google Play.
 
+## Por publicar
+
+- Elásticos, no aparelho fixo e nos alinhadores (ADR 0012): trocas por dia e elásticos por troca nas definições, e a app desconta-os sozinha. Os recebidos registam-se com duas rodas (saquetas e elásticos por saqueta). Também é possível acertar o stock, pedir mais à clínica por SMS ou email, pausar (até retomar, por alguns dias ou até à próxima consulta) e passar ao nível seguinte quando muda a força. Há aviso uma semana antes de acabarem e outro no dia em que a pausa termina.
+- Tocar no stock de alinhadores abre um menu como o dos elásticos: recebi alinhadores, pedir à clínica por SMS ou email (com o número do alinhador atual) e acertar o stock.
+- A app fica sempre na vertical, mesmo com o telemóvel rodado.
+- O widget deixa de ser proposto no aparelho fixo.
+
 ## 0.3.0 (3)
 
 - iOS: a app compila do mesmo projeto e é testada no simulador do iPhone a cada alteração (ADR 0011). Notificações locais, calendário, cópia de segurança e roda de números com os componentes do iOS. Sem widget no iOS, por agora, e sem `.ipa` até haver conta Apple Developer. Sem autorização para notificações no iOS, a app não agenda avisos e não falha ao guardar.

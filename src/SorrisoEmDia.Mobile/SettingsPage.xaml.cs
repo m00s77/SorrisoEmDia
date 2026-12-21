@@ -36,6 +36,12 @@ public partial class SettingsPage : ContentPage
         await _viewModel.LoadAsync();
     }
 
+    private async void OnStopElasticsClicked(object? sender, EventArgs e)
+    {
+        if (await ConfirmSheet.ShowAsync(Navigation, "Deixei de usar elásticos", "A app deixa de contar os elásticos. O stock e o nível perdem-se; para uma pausa, use Pausar no ecrã principal.", "Deixar de usar"))
+            await _viewModel.StopElasticsAsync();
+    }
+
     private async void OnDeleteDocumentClicked(object? sender, EventArgs e)
     {
         if ((sender as ImageButton)?.CommandParameter is not DocumentItem item) return;

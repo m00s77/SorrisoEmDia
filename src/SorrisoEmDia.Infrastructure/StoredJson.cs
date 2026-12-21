@@ -11,10 +11,16 @@ namespace SorrisoEmDia.Infrastructure;
 /// </summary>
 internal static class TreatmentJson
 {
-    public const int CurrentVersion = 1;
+    /// <summary>Version 2 added the elastics. Without them the document is still written as version 1.</summary>
+    public const int CurrentVersion = 2;
 
-    public static string Write(Treatment treatment) =>
-        JsonSerializer.Serialize(new StoredTreatment(CurrentVersion, treatment.ToSnapshot()), StoredJsonContext.Default.StoredTreatment);
+    public static string Write(Treatment treatment)
+    {
+        var snapshot = treatment.ToSnapshot();
+        // An older app would drop the elastics without a word: version 2 makes it refuse the document instead.
+        var version = snapshot.Elastics is null ? 1 : 2;
+        return JsonSerializer.Serialize(new StoredTreatment(version, snapshot), StoredJsonContext.Default.StoredTreatment);
+    }
 
     public static Treatment Read(string json)
     {

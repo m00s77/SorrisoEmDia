@@ -132,6 +132,33 @@
           </Grid>
           <Label Text="Com intervalo, a app lembra de marcar duas semanas antes." Style="{StaticResource Caption}" FontSize="15" />
 
+          <!-- Elastics: the orthodontist's plan. The stock is on the main screen. -->
+          <Label Text="Elásticos" Style="{StaticResource Section}" SemanticProperties.HeadingLevel="Level2" />
+          <VerticalStackLayout Spacing="12" IsVisible="{Binding HasNoElastics}">
+            <Label Text="Se o ortodontista lhe deu elásticos, a app conta-os e avisa antes de acabarem." Style="{StaticResource Caption}" FontSize="15" />
+            <Button Text="Uso elásticos" Command="{Binding StartElasticsCommand}" Style="{StaticResource Secondary}" />
+          </VerticalStackLayout>
+          <VerticalStackLayout Spacing="12" IsVisible="{Binding HasElastics}">
+            <Grid ColumnDefinitions="*,44,64,44" ColumnSpacing="8">
+              <Label Text="Trocas por dia" Style="{StaticResource Body}" VerticalOptions="Center" />
+              <Button Grid.Column="1" Text="−" Command="{Binding ChangesLessCommand}" IsEnabled="{Binding CanLowerChanges}"
+                      Style="{StaticResource Round}" SemanticProperties.Description="Menos uma troca por dia" />
+              <Label Grid.Column="2" Text="{Binding ChangesValue}" Style="{StaticResource Value}" />
+              <Button Grid.Column="3" Text="+" Command="{Binding ChangesMoreCommand}" IsEnabled="{Binding CanRaiseChanges}"
+                      Style="{StaticResource Round}" SemanticProperties.Description="Mais uma troca por dia" />
+            </Grid>
+            <Grid ColumnDefinitions="*,44,64,44" ColumnSpacing="8">
+              <Label Text="Elásticos por troca" Style="{StaticResource Body}" VerticalOptions="Center" />
+              <Button Grid.Column="1" Text="−" Command="{Binding PerChangeLessCommand}" IsEnabled="{Binding CanLowerPerChange}"
+                      Style="{StaticResource Round}" SemanticProperties.Description="Menos um elástico por troca" />
+              <Label Grid.Column="2" Text="{Binding PerChangeValue}" Style="{StaticResource Value}" />
+              <Button Grid.Column="3" Text="+" Command="{Binding PerChangeMoreCommand}" IsEnabled="{Binding CanRaisePerChange}"
+                      Style="{StaticResource Round}" SemanticProperties.Description="Mais um elástico por troca" />
+            </Grid>
+            <Label Text="{Binding ElasticsCaption}" Style="{StaticResource Caption}" FontSize="15" />
+            <Button Text="Deixei de usar elásticos" Clicked="OnStopElasticsClicked" Style="{StaticResource Secondary}" />
+          </VerticalStackLayout>
+
           <!-- Documents: plan, invoices, prescriptions. Kept in the encrypted database. -->
           <Label Text="Documentos" Style="{StaticResource Section}" SemanticProperties.HeadingLevel="Level2" />
           <Label Text="O plano do dentista, faturas ou receitas. Ficam só neste telemóvel, cifrados." Style="{StaticResource Caption}" FontSize="15" />
@@ -186,10 +213,10 @@
                     SemanticProperties.Description="Aviso de troca de alinhador" />
           </Grid>
 
-          <Grid Style="{StaticResource SwitchRow}" IsVisible="{Binding HasAligners}">
+          <Grid Style="{StaticResource SwitchRow}" IsVisible="{Binding HasStockReminder}">
             <VerticalStackLayout>
               <Label Text="Stock" Style="{StaticResource Body}" />
-              <Label Text="Quando restam poucos alinhadores em casa." Style="{StaticResource Caption}" FontSize="15" />
+              <Label Text="{Binding StockReminderCaption}" Style="{StaticResource Caption}" FontSize="15" />
             </VerticalStackLayout>
             <Switch Grid.Column="1" IsToggled="{Binding RemindStock}" OnColor="{StaticResource Accent}" VerticalOptions="Center"
                     SemanticProperties.Description="Aviso de stock" />

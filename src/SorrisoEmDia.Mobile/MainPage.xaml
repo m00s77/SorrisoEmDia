@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<!-- Only what matters day to day: the change, the next visit and the stock. Everything else is behind the settings button. -->
+<!-- Only what matters day to day: the change, the next visit, the stock and the elastics. Everything else is behind the settings button. -->
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:SorrisoEmDia.Mobile.ViewModels"
@@ -76,7 +76,28 @@
               <Border Style="{StaticResource Notice}" IsVisible="{Binding NeedsRestock}">
                 <Label Text="{Binding RestockText}" FontSize="15" TextColor="{StaticResource OnAccent}" />
               </Border>
-              <Label Text="Toque aqui quando receber alinhadores." Style="{StaticResource Caption}" FontSize="15" />
+              <Label Text="Toque aqui para registar, pedir ou acertar." Style="{StaticResource Caption}" FontSize="15" />
+            </VerticalStackLayout>
+          </Border>
+
+          <!-- 4. Elastics, when the orthodontist asked for them. Tapping it opens what can be done with them. -->
+          <Border Style="{StaticResource Card}" IsVisible="{Binding HasElastics}"
+                  SemanticProperties.Description="{Binding ElasticsDescription}"
+                  SemanticProperties.Hint="Toque para registar, pedir, acertar ou pausar os elásticos">
+            <Border.GestureRecognizers>
+              <TapGestureRecognizer Tapped="OnElasticsTapped" />
+            </Border.GestureRecognizers>
+            <VerticalStackLayout Spacing="8">
+              <Label Text="ELÁSTICOS" Style="{StaticResource CardTitle}" SemanticProperties.HeadingLevel="Level2" />
+              <HorizontalStackLayout Spacing="12">
+                <Label Text="{Binding ElasticsValue}" Style="{StaticResource Hero}" />
+                <Label Text="{Binding ElasticsDetail}" Style="{StaticResource Body}" VerticalOptions="Center" />
+              </HorizontalStackLayout>
+              <Label Text="{Binding ElasticsStatus}" Style="{StaticResource Body}" />
+              <Border Style="{StaticResource Notice}" IsVisible="{Binding ElasticsNeedsRestock}">
+                <Label Text="{Binding ElasticsRestockText}" FontSize="15" TextColor="{StaticResource OnAccent}" />
+              </Border>
+              <Label Text="Toque aqui para registar, pedir ou pausar." Style="{StaticResource Caption}" FontSize="15" />
             </VerticalStackLayout>
           </Border>
         </VerticalStackLayout>

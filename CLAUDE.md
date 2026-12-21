@@ -20,6 +20,7 @@ Fase 2:
 - Passo 2 (tratamento guardado em SQLite cifrada): compilado e a abrir no Pixel 9.
 - Passo 3 (configuração inicial e ecrã principal): compilado e a abrir no Pixel 9.
 - Passo 3b (ADR 0005): ecrã principal e definições separados, escolha alinhadores/aparelho fixo, marcações com `+`, contactos.
+- Elásticos (ADR 0012): stock descontado pelo plano (trocas por dia × elásticos por troca), níveis, pausa e pedido à clínica. Testado no emulador numa cópia da app; falta o Pixel 9 e o Galaxy A13. A app fica só na vertical.
 - Versão 0.3.0: produção (ADR 0010) e iOS no simulador (ADR 0011). Release no GitHub com o APK assinado com a chave de depuração.
 - Versão 0.2.0 (ADR 0006 e 0007): ecrã principal com troca, consulta (`+` em baixo à direita) e stock (tocar soma os recebidos), confirmação da troca, versão e link no fundo; definições com separadores Eu, Dentista, Tratamento e Opções; notificações locais por tipo; marcação para o calendário; widget da troca; SQLite3 Multiple Ciphers (corrige o aviso de 16 KB). Os testes passam. Instalado no Pixel 9: aviso de 16 KB desaparecido, dados antigos abertos, alarmes agendados.
 - Por confirmar: notificação a aparecer de facto, widget no ecrã principal, calendário e definições com separadores no Pixel 9; tudo no Galaxy A13. A configuração inicial num telemóvel sem dados já foi vista na cópia de teste.
@@ -46,7 +47,9 @@ Fase 2:
 - Widget Android minimalista. A app propõe fixá-lo (`RequestPinAppWidget`) e o utilizador aceita.
 - Português e inglês, textos grandes e leitor de ecrã.
 
-Fora da versão 1: conta, servidor, sincronização, elásticos, contenção, widget no iOS e app para Wear OS. O iOS compila do mesmo projeto e é testado no simulador (ADR 0011); falta conta Apple para o `.ipa`.
+Lembrar cada troca de elásticos fica de fora: a app só conta o stock pelo plano.
+
+Fora da versão 1: conta, servidor, sincronização, contenção, widget no iOS e app para Wear OS. O iOS compila do mesmo projeto e é testado no simulador (ADR 0011); falta conta Apple para o `.ipa`.
 
 ## Arquitetura
 
@@ -59,7 +62,7 @@ Clean Architecture leve com MVVM: `Domain`, `Application`, `Infrastructure`, `Mo
 - Não usar MediatR, repositórios genéricos nem microserviços.
 - Dentro de `SorrisoEmDia.*`, `Application` é o namespace do projeto. Para a classe do MAUI, escrever `Microsoft.Maui.Controls.Application`.
 - Ecrãs em MVVM simples: `ObservableObject` e `PageViewModel` próprios, sem toolkit. Navegação por Shell: rotas raiz `//main` e `//setup`, e `settings` e `appointment` por cima da principal (ver `Routes`).
-- Cores em `App.xaml`: fundo `#418EAA` (azul do logótipo) e quadros `#2A6F88`, para o texto ter contraste. Menus, confirmações e a roda de números são folhas que sobem do fundo (`Sheets/`: `MenuSheet`, `ConfirmSheet`, `NumberSheet`), nunca `DisplayAlert` nem diálogos do Android. Ícones em SVG em `Resources/Images`; os botões redondos usam o estilo `IconButton` com ícone cheio a amarelo.
+- Cores em `App.xaml`: fundo `#418EAA` (azul do logótipo) e quadros `#2A6F88`, para o texto ter contraste. Menus, confirmações e a roda de números são folhas que sobem do fundo (`Sheets/`: `MenuSheet`, `ConfirmSheet`, `NumberSheet`, `BagsSheet`), nunca `DisplayAlert` nem diálogos do Android. Ícones em SVG em `Resources/Images`; os botões redondos usam o estilo `IconButton` com ícone cheio a amarelo.
 - O ecrã principal mostra só consulta, stock e dias para a troca. Acertos e contactos ficam nas definições.
 - Cada ação do ecrã passa pelo `TreatmentService` (ou `ContactsService`), que carrega, aplica uma regra e guarda. Se a regra recusa, nada é guardado.
 - Versões: `ApplicationDisplayVersion` (SemVer) e `ApplicationVersion` (inteiro, sobe a cada APK para a Google Play) no `SorrisoEmDia.Mobile.csproj`. Atualizar o `CHANGELOG.md` a cada versão.

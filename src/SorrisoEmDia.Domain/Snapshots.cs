@@ -19,7 +19,19 @@ public sealed record AppointmentSnapshot(
     DateTime? BookedFor,
     IReadOnlyList<Visit> History);
 
+public sealed record ElasticsSnapshot(
+    int Level,
+    int ChangesPerDay,
+    int PerChange,
+    int BagSize,
+    DateOnly CountedOn,
+    int Stock,
+    bool IsPaused,
+    DateOnly? PausedUntil);
+
+/// <param name="Elastics">Added later: treatments saved before have none.</param>
 public sealed record TreatmentSnapshot(
     TreatmentKind Kind,
     AlignerChangeSnapshot? Aligners,
-    AppointmentSnapshot? Appointments);
+    AppointmentSnapshot? Appointments,
+    ElasticsSnapshot? Elastics = null);

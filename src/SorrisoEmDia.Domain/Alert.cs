@@ -9,6 +9,8 @@ public enum AlertKind
     AppointmentTomorrow,
     AppointmentToday,
     ConfirmAppointment,
+    ElasticsRestockNeeded,
+    ElasticsResume,
 }
 
 /// <summary>Something the user should know on a given day. Carries no text: the UI translates it.</summary>

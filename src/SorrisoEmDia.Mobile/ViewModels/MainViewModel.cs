@@ -21,6 +21,8 @@ public sealed class MainViewModel : PageViewModel
         nameof(HasAligners), nameof(AlignerHeading), nameof(Hero), nameof(Detail), nameof(StockValue), nameof(StockDetail),
         nameof(NeedsRestock), nameof(ConfirmQuestion), nameof(StockDescription), nameof(RestockText), nameof(ConfirmText), nameof(CanConfirmChange), nameof(CanUndo), nameof(IsActive),
         nameof(AppointmentHero), nameof(AppointmentDetail), nameof(ShouldBook), nameof(AppointmentPassed),
+        nameof(HasElastics), nameof(ElasticsValue), nameof(ElasticsDetail), nameof(ElasticsStatus), nameof(ElasticsNeedsRestock),
+        nameof(ElasticsRestockText), nameof(ElasticsDescription),
     ];
 
     private readonly TreatmentService _treatments;
@@ -29,6 +31,7 @@ public sealed class MainViewModel : PageViewModel
     private readonly NotificationService _notifications;
     private readonly ITreatmentWidget _widget;
     private AlignerOverview? _aligners;
+    private ElasticsOverview? _elastics;
     private AppointmentOverview _appointment = AppointmentOverview.None;
     private ContactDetails _contactDetails = ContactDetails.Empty;
     private bool _isReady;
@@ -116,6 +119,8 @@ public sealed class MainViewModel : PageViewModel
 
     public bool HasAligners => _aligners is not null;
 
+    public AlignerOverview? Aligners => _aligners;
+
     public bool IsActive => _aligners is { State: not ChangeState.Finished };
 
     public string AlignerHeading => _aligners switch
@@ -173,6 +178,94 @@ public sealed class MainViewModel : PageViewModel
     public bool CanConfirmChange => _aligners?.CanConfirmChange == true;
 
     public bool CanUndo => _aligners?.CanUndo == true;
+
+    // Elastics.
+
+    public bool HasElastics => _elastics is not null;
+
+    /// <summary>For the page, which builds the elastics menu and its sheets.</summary>
+    public ElasticsOverview? Elastics => _elastics;
+
+    public string ElasticsValue => _elastics?.Stock.ToString(Portuguese) ?? string.Empty;
+
+    public string ElasticsDetail => _elastics switch
+    {
+        null => string.Empty,
+        { Stock: 1 } e => $"elástico · nível {e.Level}",
+        var e => $"elásticos · nível {e.Level}",
+    };
+
+    public string ElasticsStatus => _elastics switch
+    {
+        null => string.Empty,
+        { IsPaused: true, PausedUntil: { } until } => $"Em pausa. Voltam {Date(until)}.",
+        { IsPaused: true } => "Em pausa, até retomar.",
+        { Stock: 0 } => "Sem elásticos em casa.",
+        { DaysLeft: 0 } => "Já não chegam para hoje.",
+        { DaysLeft: { } days, RunsOutOn: { } runsOut } => $"Chegam para {Days(days)}, até {Date(runsOut.AddDays(-1))}.",
+        _ => string.Empty,
+    };
+
+    public bool ElasticsNeedsRestock => _elastics?.NeedsRestock == true;
+
+    public string ElasticsRestockText => _elastics is { Stock: 0 }
+        ? "Não tem elásticos registados. Toque aqui para somar os que recebeu ou para pedir mais."
+        : "Os elásticos estão a acabar. Toque aqui para pedir mais à clínica.";
+
+    public string ElasticsDescription => $"Elásticos em stock: {ElasticsValue}. {ElasticsStatus}";
+
+    /// <summary>The day of the next booked visit, for a pause "until the next visit". Null when none is booked ahead.</summary>
+    public DateOnly? NextVisitDay => _appointment is { State: AppointmentState.Booked, BookedFor: { } at } && DateOnly.FromDateTime(at) > _treatments.Today
+        ? DateOnly.FromDateTime(at)
+        : null;
+
+    public Task ReceiveElasticsAsync(int bags, int perBag) => RunAsync(async () => Show(await _treatments.ReceiveElasticsAsync(bags, perBag)));
+
+    public Task NextElasticsLevelAsync(int bags, int perBag) => RunAsync(async () => Show(await _treatments.NextElasticsLevelAsync(bags, perBag)));
+
+    public Task CorrectElasticsAsync(int stock) => RunAsync(async () => Show(await _treatments.CorrectElasticsStockAsync(stock)));
+
+    public Task PauseElasticsAsync(DateOnly? until) => RunAsync(async () => Show(await _treatments.PauseElasticsAsync(until)));
+
+    public Task ResumeElasticsAsync() => RunAsync(async () => Show(await _treatments.ResumeElasticsAsync()));
+
+    public DateOnly Today => _treatments.Today;
+
+    /// <summary>Ways to ask the clinic for more elastics, or to add its contact first.</summary>
+    public IReadOnlyList<MenuOption> ElasticsRequestOptions() =>
+        SupplyRequestOptions("Pedido de elásticos", RequestFor("mais elásticos, iguais aos que estou a usar agora"));
+
+    /// <summary>Ways to ask the clinic for the next aligners, or to add its contact first.</summary>
+    public IReadOnlyList<MenuOption> AlignersRequestOptions() =>
+        SupplyRequestOptions("Pedido de alinhadores", RequestFor(_aligners is { } a
+            ? $"os próximos alinhadores. Estou a usar o número {a.CurrentNumber}"
+            : "os próximos alinhadores"));
+
+    public Task CorrectAlignersAsync(int stock) => RunAsync(async () => Show(await _treatments.SetStockAsync(stock)));
+
+    private List<MenuOption> SupplyRequestOptions(string subject, string text)
+    {
+        var clinic = _contactDetails.Clinic;
+        var options = new List<MenuOption>();
+
+        if (clinic.Phone is { } phone && _launcher.CanSendSms)
+            options.Add(new("Pedir por SMS", "icon_sms.png", () => Do(() => _launcher.SendSmsAsync(phone, text))));
+        if (clinic.Email is { } address && _launcher.CanSendEmail)
+            options.Add(new("Pedir por email", "icon_email.png", () => Do(() => _launcher.SendEmailAsync(address, subject, text))));
+        if (options.Count == 0)
+            options.Add(new("Juntar o contacto da clínica", "icon_contact.png", () => Shell.Current.GoToAsync(Routes.Settings)));
+
+        return options;
+    }
+
+    // The elastics level is the app's own count: the clinic knows them by its own names, so that text asks for the same ones.
+    private string RequestFor(string what)
+    {
+        var greeting = _contactDetails.Clinic.DentistName is { } dentist ? $"Olá, {dentist}." : "Olá.";
+        var who = _contactDetails.User.Name is { } name ? $" Sou {name} e gostaria" : " Gostaria";
+        var callBack = _contactDetails.User.Phone is { } phone ? $" Pode contactar-me pelo {phone}." : string.Empty;
+        return $"{greeting}{who} de pedir {what}.{callBack} Obrigado.";
+    }
 
     /// <returns>True when nothing is saved yet and the setup must be shown.</returns>
     public async Task<bool> LoadAsync()
@@ -309,6 +402,7 @@ public sealed class MainViewModel : PageViewModel
         var today = _treatments.Today;
         _aligners = treatment.Aligners is { } plan ? AlignerOverview.From(plan, today) : null;
         _appointment = AppointmentOverview.From(treatment.Appointments, today);
+        _elastics = treatment.Elastics is { } elastics ? ElasticsOverview.From(elastics, today) : null;
         foreach (var name in Shown) OnPropertyChanged(name);
     }
 

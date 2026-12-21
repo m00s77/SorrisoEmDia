@@ -139,3 +139,90 @@ public class TreatmentServiceTests
         Assert.Equal(saves, _repository.Saves);
     }
 }
+
+public class ElasticsServiceTests
+{
+    private static readonly DateOnly Today = new(2026, 12, 21);
+
+    private readonly InMemoryRepository _repository = new();
+    private readonly FixedClock _clock = new(Today);
+    private readonly TreatmentService _service;
+
+    public ElasticsServiceTests() => _service = new TreatmentService(_repository, _clock);
+
+    private async Task StartAsync()
+    {
+        await _service.StartBracesAsync(new BracesSetup(Today.AddDays(-10), 42));
+        await _service.StartElasticsAsync(changesPerDay: 4, perChange: 2);
+    }
+
+    [Fact]
+    public async Task Elastics_start_with_no_stock_and_ask_for_some()
+    {
+        await StartAsync();
+
+        var overview = ElasticsOverview.From((await _service.LoadAsync())!.Elastics!, Today);
+
+        Assert.Equal(1, overview.Level);
+        Assert.Equal(0, overview.Stock);
+        Assert.True(overview.NeedsRestock);
+    }
+
+    [Fact]
+    public async Task Received_bags_are_counted_from_today_and_used_from_tomorrow()
+    {
+        await StartAsync();
+        await _service.ReceiveElasticsAsync(bags: 2, perBag: 100);
+
+        _clock.Today = Today.AddDays(5);
+        var overview = ElasticsOverview.From((await _service.LoadAsync())!.Elastics!, _clock.Today);
+
+        Assert.Equal(160, overview.Stock);
+        Assert.Equal(20, overview.DaysLeft);
+        Assert.False(overview.NeedsRestock);
+    }
+
+    [Fact]
+    public async Task A_refused_change_saves_nothing()
+    {
+        await StartAsync();
+        var saves = _repository.Saves;
+
+        await Assert.ThrowsAsync<DomainException>(() => _service.ReceiveElasticsAsync(bags: 0, perBag: 100));
+
+        Assert.Equal(saves, _repository.Saves);
+    }
+
+    [Fact]
+    public async Task Paused_until_a_date_shows_the_date_and_no_alert()
+    {
+        await StartAsync();
+        await _service.PauseElasticsAsync(Today.AddDays(14));
+
+        var overview = ElasticsOverview.From((await _service.LoadAsync())!.Elastics!, Today);
+
+        Assert.True(overview.IsPaused);
+        Assert.Equal(Today.AddDays(14), overview.PausedUntil);
+        Assert.False(overview.NeedsRestock);
+    }
+
+    [Fact]
+    public async Task Stopping_drops_the_elastics_and_keeps_the_rest()
+    {
+        await StartAsync();
+
+        var treatment = await _service.StopElasticsAsync();
+
+        Assert.Null(treatment.Elastics);
+        Assert.NotNull(treatment.Appointments);
+    }
+
+    [Fact]
+    public void The_elastics_alert_follows_the_stock_switch()
+    {
+        var settings = NotificationSettings.Default with { Stock = false };
+
+        Assert.False(settings.Allows(AlertKind.ElasticsRestockNeeded));
+        Assert.True(settings.Allows(AlertKind.ElasticsResume));
+    }
+}

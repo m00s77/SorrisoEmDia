@@ -17,6 +17,8 @@ internal static class AlertTexts
         AlertKind.AppointmentTomorrow => ("Consulta amanhã", $"Tem consulta {Date(dueOn)}."),
         AlertKind.AppointmentToday => ("Consulta hoje", "Tem consulta hoje. Veja a hora na app."),
         AlertKind.ConfirmAppointment => ("Já foi à consulta?", "Confirme na app, para contar a próxima a partir dela."),
+        AlertKind.ElasticsRestockNeeded => ("Os elásticos estão a acabar", "Peça mais à clínica, ou registe na app os que recebeu."),
+        AlertKind.ElasticsResume => ("Hoje volta aos elásticos", "A pausa acabou. A app volta a contar os elásticos."),
         _ => ("Sorriso em Dia", "Abra a app para ver o que mudou."),
     };
 

@@ -21,11 +21,31 @@ public class TreatmentJsonTests
     }
 
     [Fact]
+    public void Elastics_survive_the_round_trip_in_version_2()
+    {
+        var treatment = Treatment.ForFixedBraces(new AppointmentPlan(Start, 42));
+        var elastics = new ElasticsPlan(Start, changesPerDay: 4, perChange: 2, stock: 100);
+        elastics.NextLevel(Start.AddDays(1), bags: 2, perBag: 50);
+        elastics.Pause(Start.AddDays(2), Start.AddDays(9));
+        treatment.StartElastics(elastics);
+
+        var json = TreatmentJson.Write(treatment);
+        var restored = TreatmentJson.Read(json);
+
+        Assert.Contains("\"Version\":2", json);
+        Assert.Equal(elastics.ToSnapshot(), restored.Elastics?.ToSnapshot());
+    }
+
+    [Fact]
+    public void Without_elastics_it_is_still_version_1_and_old_documents_read() =>
+        Assert.Contains("\"Version\":1", TreatmentJson.Write(Treatment.ForFixedBraces(new AppointmentPlan(Start, 42))));
+
+    [Fact]
     public void Stores_readable_names_instead_of_numbers() =>
         Assert.Contains("\"ClearAligners\"", TreatmentJson.Write(Treatment.ForClearAligners(new AlignerChangePlan(Start, 14, new Supply(1)))));
 
     [Theory]
-    [InlineData("{\"Version\":2,\"Treatment\":{\"Kind\":\"ClearAligners\"}}")]
+    [InlineData("{\"Version\":3,\"Treatment\":{\"Kind\":\"ClearAligners\"}}")]
     [InlineData("{\"Version\":1,\"Treatment\":null}")]
     [InlineData("null")]
     public void Refuses_data_it_does_not_understand(string json) =>

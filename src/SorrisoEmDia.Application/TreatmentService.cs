@@ -101,6 +101,39 @@ public sealed class TreatmentService(ITreatmentRepository repository, TimeProvid
             },
             cancellationToken);
 
+    // Elastics: they can join either kind of treatment. Every action counts the stock up to today first.
+
+    /// <summary>The orthodontist asked for elastics. The stock starts at zero, until the first bags are received.</summary>
+    public Task<Treatment> StartElasticsAsync(int changesPerDay, int perChange, CancellationToken cancellationToken = default) =>
+        UpdateAsync(treatment => treatment.StartElastics(new ElasticsPlan(Today, changesPerDay, perChange)), cancellationToken);
+
+    public Task<Treatment> StopElasticsAsync(CancellationToken cancellationToken = default) =>
+        UpdateAsync(treatment => treatment.StopElastics(), cancellationToken);
+
+    public Task<Treatment> ReceiveElasticsAsync(int bags, int perBag, CancellationToken cancellationToken = default) =>
+        UpdateElasticsAsync(plan => plan.Receive(Today, bags, perBag), cancellationToken);
+
+    public Task<Treatment> NextElasticsLevelAsync(int bags, int perBag, CancellationToken cancellationToken = default) =>
+        UpdateElasticsAsync(plan => plan.NextLevel(Today, bags, perBag), cancellationToken);
+
+    public Task<Treatment> CorrectElasticsStockAsync(int stock, CancellationToken cancellationToken = default) =>
+        UpdateElasticsAsync(plan => plan.CorrectStock(Today, stock), cancellationToken);
+
+    public Task<Treatment> SetElasticsPlanAsync(int changesPerDay, int perChange, CancellationToken cancellationToken = default) =>
+        UpdateElasticsAsync(plan => plan.ChangePlan(Today, changesPerDay, perChange), cancellationToken);
+
+    /// <param name="until">The day they come back. Null: until resumed by hand.</param>
+    public Task<Treatment> PauseElasticsAsync(DateOnly? until, CancellationToken cancellationToken = default) =>
+        UpdateElasticsAsync(plan => plan.Pause(Today, until), cancellationToken);
+
+    public Task<Treatment> ResumeElasticsAsync(CancellationToken cancellationToken = default) =>
+        UpdateElasticsAsync(plan => plan.Resume(Today), cancellationToken);
+
+    private Task<Treatment> UpdateElasticsAsync(Action<ElasticsPlan> change, CancellationToken cancellationToken) =>
+        UpdateAsync(
+            treatment => change(treatment.Elastics ?? throw new InvalidOperationException("This treatment has no elastics.")),
+            cancellationToken);
+
     private Task<Treatment> UpdateAlignersAsync(Action<AlignerChangePlan> change, CancellationToken cancellationToken) =>
         UpdateAsync(
             treatment => change(treatment.Aligners ?? throw new InvalidOperationException("This treatment has no aligners.")),

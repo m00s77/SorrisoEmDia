@@ -10,7 +10,7 @@ public sealed record NotificationSettings(bool AlignerChange, bool Stock, bool A
     public bool Allows(AlertKind kind) => kind switch
     {
         AlertKind.AlignerLastDay or AlertKind.AlignerChangeDue => AlignerChange,
-        AlertKind.RestockNeeded => Stock,
+        AlertKind.RestockNeeded or AlertKind.ElasticsRestockNeeded => Stock,
         AlertKind.BookAppointment or AlertKind.AppointmentTomorrow or AlertKind.AppointmentToday or AlertKind.ConfirmAppointment => Appointments,
         _ => true,
     };

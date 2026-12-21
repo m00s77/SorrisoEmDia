@@ -24,4 +24,5 @@ public enum DomainError
     FewerThanRecorded,
     DocumentEmpty,
     DocumentTooLarge,
+    InvalidElastics,
 }

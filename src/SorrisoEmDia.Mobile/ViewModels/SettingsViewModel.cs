@@ -33,7 +33,14 @@ public sealed class SettingsViewModel : PageViewModel
         nameof(HasAligners), nameof(IsActive), nameof(Today), nameof(UsedValue), nameof(UsedCaption), nameof(CanLowerUsed), nameof(CanRaiseUsed), nameof(StockValue), nameof(DaysValue), nameof(AlertValue),
         nameof(CanLowerStock), nameof(CanLowerDays), nameof(CanRaiseDays), nameof(CanLowerAlert), nameof(CanRaiseAlert),
         nameof(IntervalValue), nameof(CanLowerInterval), nameof(CanRaiseInterval), nameof(KindText),
+        nameof(HasWidget), nameof(HasStockReminder), nameof(StockReminderCaption),
+        nameof(HasElastics), nameof(HasNoElastics), nameof(ChangesValue), nameof(PerChangeValue), nameof(ElasticsCaption),
+        nameof(CanLowerChanges), nameof(CanRaiseChanges), nameof(CanLowerPerChange), nameof(CanRaisePerChange),
     ];
+
+    // What most orthodontists ask for when they start: changed after each meal and at night, one on each side.
+    private const int UsualChangesPerDay = 4;
+    private const int UsualPerChange = 2;
 
     private readonly TreatmentService _treatments;
     private readonly ContactsService _contacts;
@@ -46,6 +53,7 @@ public sealed class SettingsViewModel : PageViewModel
     private readonly ILauncher _launcher;
     private SettingsTab _tab = SettingsTab.Me;
     private AlignerOverview? _aligners;
+    private ElasticsOverview? _elastics;
     private int? _intervalDays;
     private TreatmentKind? _kind;
     private DateTime? _startedOn;
@@ -110,7 +118,50 @@ public sealed class SettingsViewModel : PageViewModel
         AttachDocumentCommand = new Command(async () => await AttachDocumentAsync());
         OpenDocumentCommand = new Command<DocumentItem>(async item => await OpenDocumentAsync(item));
         OpenPhoneSettingsCommand = new Command(() => AppInfo.Current.ShowSettingsUI());
+        StartElasticsCommand = Act(() => _treatments.StartElasticsAsync(UsualChangesPerDay, UsualPerChange));
+        ChangesLessCommand = Act(() => _treatments.SetElasticsPlanAsync(Elastics.ChangesPerDay - 1, Elastics.PerChange));
+        ChangesMoreCommand = Act(() => _treatments.SetElasticsPlanAsync(Elastics.ChangesPerDay + 1, Elastics.PerChange));
+        PerChangeLessCommand = Act(() => _treatments.SetElasticsPlanAsync(Elastics.ChangesPerDay, Elastics.PerChange - 1));
+        PerChangeMoreCommand = Act(() => _treatments.SetElasticsPlanAsync(Elastics.ChangesPerDay, Elastics.PerChange + 1));
     }
+
+    public ICommand StartElasticsCommand { get; }
+    public ICommand ChangesLessCommand { get; }
+    public ICommand ChangesMoreCommand { get; }
+    public ICommand PerChangeLessCommand { get; }
+    public ICommand PerChangeMoreCommand { get; }
+
+    // Elastics.
+
+    public bool HasElastics => _elastics is not null;
+    public bool HasNoElastics => _elastics is null && _kind is not null;
+
+    public string ChangesValue => _elastics?.ChangesPerDay.ToString(MainViewModel.Portuguese) ?? string.Empty;
+    public string PerChangeValue => _elastics?.PerChange.ToString(MainViewModel.Portuguese) ?? string.Empty;
+
+    public string ElasticsCaption => _elastics is { } e
+        ? $"Gasta {e.DailyUse} por dia. A app desconta-os sozinha: acerte o stock no ecrã principal quando partirem ou se perderem."
+        : string.Empty;
+
+    public bool CanLowerChanges => _elastics is { ChangesPerDay: > 1 };
+    public bool CanRaiseChanges => _elastics is { ChangesPerDay: < ElasticsPlan.MostChangesPerDay };
+    public bool CanLowerPerChange => _elastics is { PerChange: > 1 };
+    public bool CanRaisePerChange => _elastics is { PerChange: < ElasticsPlan.MostPerChange };
+
+    /// <summary>Called by the page once the user has confirmed.</summary>
+    public Task StopElasticsAsync() => RunAsync(async () => Show(await _treatments.StopElasticsAsync()), Refresh);
+
+    private ElasticsOverview Elastics => _elastics ?? throw new InvalidOperationException("This treatment has no elastics.");
+
+    /// <summary>The stock reminder is about aligners, elastics or both.</summary>
+    public bool HasStockReminder => HasAligners || HasElastics;
+
+    public string StockReminderCaption => (HasAligners, HasElastics) switch
+    {
+        (true, true) => "Quando restam poucos alinhadores ou elásticos em casa.",
+        (false, true) => "Quando os elásticos em casa chegam para uma semana ou menos.",
+        _ => "Quando restam poucos alinhadores em casa.",
+    };
 
     public ICommand SelectTabCommand { get; }
     public ICommand UsedLessCommand { get; }
@@ -128,8 +179,8 @@ public sealed class SettingsViewModel : PageViewModel
     public ICommand DirectionsCommand { get; }
     public ICommand PinWidgetCommand { get; }
 
-    /// <summary>The widget's section shows only where the app has one.</summary>
-    public bool HasWidget => _widget.IsSupported;
+    /// <summary>The widget shows the days to the aligner change: only where the app has one, and only with aligners.</summary>
+    public bool HasWidget => _widget.IsSupported && _kind == TreatmentKind.ClearAligners;
     public ICommand SearchClinicCommand { get; }
     public ICommand PickClinicCommand { get; }
     public ICommand AttachDocumentCommand { get; }
@@ -560,6 +611,7 @@ public sealed class SettingsViewModel : PageViewModel
         _kind = treatment.Kind;
         _aligners = treatment.Aligners is { } plan ? AlignerOverview.From(plan, _treatments.Today) : null;
         _intervalDays = treatment.Appointments?.IntervalDays;
+        _elastics = treatment.Elastics is { } elastics ? ElasticsOverview.From(elastics, _treatments.Today) : null;
         Refresh();
     }
 

@@ -44,8 +44,10 @@ internal static class SmokeTest
             var scheduler = new IosNotificationScheduler();
             var at = DateTime.Now.AddDays(1);
             await scheduler.ReplaceAllAsync([new PlannedNotification(at, new Alert(AlertKind.AlignerChangeDue, DateOnly.FromDateTime(at), DateOnly.FromDateTime(at)))], at.AddDays(1));
+            // The simulator starts without permission: then nothing is planned, and nothing fails.
+            var allowed = await new IosNotificationPermission().IsAllowedAsync();
             var pending = await UNUserNotificationCenter.Current.GetPendingNotificationRequestsAsync();
-            Check(report, "notification planned", pending.Length == 1);
+            Check(report, allowed ? "notification planned" : "no permission: nothing planned, no error", pending.Length == (allowed ? 1 : 0));
             UNUserNotificationCenter.Current.RemoveAllPendingNotificationRequests();
 
             Check(report, "calendar file", CalendarFile.For(at, TimeSpan.FromHours(1), "Consulta", "Clínica").Contains("BEGIN:VEVENT"));

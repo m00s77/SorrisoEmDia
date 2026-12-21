@@ -22,6 +22,11 @@ public sealed class IosNotificationScheduler : INotificationScheduler
         var center = UNUserNotificationCenter.Current;
         center.RemoveAllPendingNotificationRequests();
 
+        // Without the user's permission iOS refuses every request. Nothing to plan, and saving the treatment
+        // must not fail because of it: the reminders are planned again whenever the app opens.
+        var settings = await center.GetNotificationSettingsAsync();
+        if (settings.AuthorizationStatus is not (UNAuthorizationStatus.Authorized or UNAuthorizationStatus.Provisional)) return;
+
         var index = 0;
         foreach (var planned in notifications.OrderBy(planned => planned.At).Take(MaxPending))
         {

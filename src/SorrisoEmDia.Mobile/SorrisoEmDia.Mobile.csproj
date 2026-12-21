@@ -41,8 +41,8 @@
     <!-- Final: it can never change after the first release on Google Play. -->
     <ApplicationId>pt.sorrisoemdia.app</ApplicationId>
     <!-- Semantic version shown to the user, and a whole number that goes up with every build sent to Google Play. -->
-    <ApplicationDisplayVersion>0.2.0</ApplicationDisplayVersion>
-    <ApplicationVersion>2</ApplicationVersion>
+    <ApplicationDisplayVersion>0.3.0</ApplicationDisplayVersion>
+    <ApplicationVersion>3</ApplicationVersion>
   </PropertyGroup>
 
   <ItemGroup>
@@ -55,6 +55,10 @@
   <!-- iOS: the Keychain for the database key, and Apple's privacy manifest. -->
   <PropertyGroup Condition="$(TargetFramework.Contains('-ios'))">
     <CodesignEntitlements>Platforms/iOS/Entitlements.plist</CodesignEntitlements>
+  </PropertyGroup>
+  <!-- The simulator needs no Apple account: an ad-hoc signature carries the entitlements. -->
+  <PropertyGroup Condition="$(TargetFramework.Contains('-ios')) And $(RuntimeIdentifier.StartsWith('iossimulator')) And '$(CodesignKey)' == ''">
+    <CodesignKey>-</CodesignKey>
   </PropertyGroup>
   <ItemGroup Condition="$(TargetFramework.Contains('-ios'))">
     <BundleResource Include="Platforms/iOS/Resources/PrivacyInfo.xcprivacy" LogicalName="PrivacyInfo.xcprivacy" />

@@ -23,6 +23,5 @@ jobs:
         with:
           global-json-file: global.json
 
-      - run: dotnet build --configuration Release
-
-      - run: dotnet test --configuration Release --no-build
+      # The Android app needs the MAUI workload, so it gets its own job later.
+      - run: dotnet test tests/SorrisoEmDia.Domain.Tests --configuration Release

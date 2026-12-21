@@ -4,12 +4,14 @@ App móvel para alinhadores dentários e aparelho fixo. É um projeto de portfó
 
 ## Comandos
 
-- `dotnet build`
-- `dotnet test` (44 casos; requer SDK .NET 11)
+- `dotnet test tests/SorrisoEmDia.Domain.Tests` (44 casos; requer SDK .NET 11)
+- `dotnet build src/SorrisoEmDia.Mobile -t:Run` (instala e abre no Android ligado por USB)
 
 ## Estado
 
-A fase 1 está feita: domínio, testes xUnit e CI. Os 44 testes passam com o xUnit real em .NET 11, localmente e no GitHub Actions. Próximo passo: fase 2.
+A fase 1 está feita: domínio, testes xUnit e CI. Os 44 testes passam com o xUnit real em .NET 11, localmente e no GitHub Actions.
+
+Fase 2, passo 1 (app MAUI mínima): código escrito, por confirmar no Pixel 9. Usa dados de exemplo até ao passo 3.
 
 ## Âmbito da versão 1
 
@@ -27,7 +29,7 @@ Fora da versão 1: conta, servidor, sincronização, elásticos, contenção, iO
 
 ## Arquitetura
 
-Clean Architecture leve com MVVM: `Domain`, `Application`, `Infrastructure`, `App` (MAUI). As decisões estão em `docs/adr`; acrescenta um ADR para cada decisão relevante.
+Clean Architecture leve com MVVM: `Domain`, `Application`, `Infrastructure`, `Mobile` (MAUI; não se chama `App` para não chocar com a classe `App`). As decisões estão em `docs/adr`; acrescenta um ADR para cada decisão relevante.
 
 - `Domain` não depende de nada. A data atual entra sempre por parâmetro; nunca usar `DateTime.Now` no domínio.
 - `IReminderPlan` é o contrato de cada lembrete. Um lembrete novo é uma classe nova.
@@ -49,7 +51,7 @@ Clean Architecture leve com MVVM: `Domain`, `Application`, `Infrastructure`, `Ap
 ## Próximo passo: fase 2
 
 1. Guardar e recuperar um `Treatment` (o domínio ainda não tem forma de ser reconstruído a partir da base de dados).
-2. Projetos `Application`, `Infrastructure` e `App` em MAUI.
+2. Projetos `Application`, `Infrastructure` e `Mobile` em MAUI.
 3. Configuração inicial e ecrã principal com contagem, stock e botão de troca.
 4. Agendar as notificações do `NotificationPlanner`, pedir autorização no Android 13 ou superior e reagendar após reiniciar.
 5. Renovar o plano de notificações antes de acabarem os 30 dias.

@@ -16,13 +16,22 @@ Os dados ficam só no telemóvel. Não há conta nem servidor. A app lembra o pl
 Requer o [SDK .NET 11](https://dotnet.microsoft.com/download).
 
 ```
-dotnet test
+dotnet test tests/SorrisoEmDia.Domain.Tests
+```
+
+## Instalar no telemóvel
+
+Requer a workload `maui-android` e um Android 8 ou superior ligado por USB, com a depuração USB ativa.
+
+```
+dotnet build src/SorrisoEmDia.Mobile -t:Run
 ```
 
 ## Estrutura
 
 ```
 src/SorrisoEmDia.Domain          regras de negócio, sem dependências
+src/SorrisoEmDia.Mobile          app .NET MAUI para Android
 tests/SorrisoEmDia.Domain.Tests  testes xUnit
 docs/adr                         decisões de arquitetura
 ```

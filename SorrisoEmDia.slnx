@@ -1,6 +1,9 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/SorrisoEmDia.Domain/SorrisoEmDia.Domain.csproj" />
+    <Project Path="src/SorrisoEmDia.Mobile/SorrisoEmDia.Mobile.csproj">
+      <Deploy />
+    </Project>
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/SorrisoEmDia.Domain.Tests/SorrisoEmDia.Domain.Tests.csproj" />

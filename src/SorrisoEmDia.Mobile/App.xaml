@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Application xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="SorrisoEmDia.Mobile.App">
+  <Application.Resources>
+    <Color x:Key="Ground">#2046B4</Color>
+    <Color x:Key="Ink">#FFFFFF</Color>
+    <Color x:Key="Soft">#CED6EF</Color>
+    <Color x:Key="Accent">#F6DA6F</Color>
+  </Application.Resources>
+</Application>

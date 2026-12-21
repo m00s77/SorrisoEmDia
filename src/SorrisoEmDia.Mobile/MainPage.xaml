@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="SorrisoEmDia.Mobile.MainPage"
+             BackgroundColor="{StaticResource Ground}">
+  <Grid Padding="24" SafeAreaEdges="Container">
+    <VerticalStackLayout Spacing="8" VerticalOptions="Center">
+      <Label Text="Alinhador: faltam" FontSize="17" TextColor="{StaticResource Soft}" />
+      <Label x:Name="DaysLeftLabel" FontSize="56" FontAttributes="Bold" TextColor="{StaticResource Accent}" />
+      <Label x:Name="ChangeOnLabel" FontSize="17" TextColor="{StaticResource Ink}" />
+      <Label Text="Valores de exemplo" FontSize="15" TextColor="{StaticResource Soft}" Margin="0,24,0,0" />
+    </VerticalStackLayout>
+  </Grid>
+</ContentPage>

@@ -14,7 +14,7 @@ public sealed class SetupViewModel : ObservableObject
     private DateTime? _lastVisitOn;
     private string _weeksBetweenVisits = string.Empty;
     private string _daysPerAligner = "14";
-    private string _currentNumber = "1";
+    private string _alignersUsed = "0";
     private string _totalAligners = string.Empty;
     private string _stock = "0";
     private DateTime? _startedOn;
@@ -70,7 +70,8 @@ public sealed class SetupViewModel : ObservableObject
 
     public string DaysPerAligner { get => _daysPerAligner; set => Set(ref _daysPerAligner, value); }
 
-    public string CurrentNumber { get => _currentNumber; set => Set(ref _currentNumber, value); }
+    /// <summary>Aligners worn before the current one, for someone who starts in the middle of the treatment.</summary>
+    public string AlignersUsed { get => _alignersUsed; set => Set(ref _alignersUsed, value); }
 
     public string TotalAligners { get => _totalAligners; set => Set(ref _totalAligners, value); }
 
@@ -90,6 +91,9 @@ public sealed class SetupViewModel : ObservableObject
     }
 
     public bool HasError => Error is not null;
+
+    /// <summary>For the restore of a backup, which the page runs through sheets.</summary>
+    public void ShowError(string? message) => Error = message;
 
     public bool IsNotBusy => !_isBusy;
 
@@ -140,8 +144,8 @@ public sealed class SetupViewModel : ObservableObject
         setup = null;
 
         if (!TryReadNumber(DaysPerAligner, out var days)) return "Indique quantos dias usa cada alinhador.";
-        if (!TryReadNumber(CurrentNumber, out var current)) return "Indique o número do alinhador que está a usar.";
-        if (StartedOn is not { } started) return "Indique quando começou este alinhador.";
+        if (!TryReadNumber(AlignersUsed, out var used)) return "Indique quantos alinhadores já utilizou (0 se está no primeiro).";
+        if (StartedOn is not { } started) return "Indique o início do ciclo do alinhador.";
         if (!TryReadNumber(Stock, out var stock)) return "Indique quantos alinhadores tem por usar.";
 
         int? total = null;
@@ -151,7 +155,7 @@ public sealed class SetupViewModel : ObservableObject
             total = value;
         }
 
-        setup = new AlignerSetup(DateOnly.FromDateTime(started), days, current, total, stock, AlertOnSecondToLast ? 1 : 0);
+        setup = new AlignerSetup(DateOnly.FromDateTime(started), days, used + 1, total, stock, AlertOnSecondToLast ? 1 : 0);
         return null;
     }
 

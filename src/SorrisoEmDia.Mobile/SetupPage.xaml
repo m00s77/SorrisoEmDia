@@ -16,6 +16,11 @@
           <Label Text="Que tratamento está a fazer?" Style="{StaticResource Caption}" Margin="0,0,0,16" />
           <Button Text="Alinhadores" Command="{Binding ChooseAlignersCommand}" Style="{StaticResource Primary}" />
           <Button Text="Aparelho fixo" Command="{Binding ChooseBracesCommand}" Style="{StaticResource Primary}" />
+
+          <!-- A new phone: everything comes back from the backup made on the old one. -->
+          <Label Text="Já usava a app noutro telemóvel?" Style="{StaticResource Caption}" Margin="0,24,0,0" />
+          <Button Text="Repor uma cópia de segurança" Clicked="OnRestoreBackupClicked" Style="{StaticResource Secondary}" />
+          <Label Text="{Binding Error}" IsVisible="{Binding HasError}" Style="{StaticResource ErrorText}" />
         </VerticalStackLayout>
 
         <!-- Step 2a: aligners. -->
@@ -25,10 +30,10 @@
           <Label Text="Dias por alinhador" Style="{StaticResource Body}" />
           <Entry Text="{Binding DaysPerAligner}" Style="{StaticResource Field}" />
 
-          <Label Text="Número do alinhador que está a usar" Style="{StaticResource Body}" Margin="0,12,0,0" />
-          <Entry Text="{Binding CurrentNumber}" Style="{StaticResource Field}" />
+          <Label Text="Alinhadores já utilizados" Style="{StaticResource Body}" Margin="0,12,0,0" />
+          <Entry Text="{Binding AlignersUsed}" Placeholder="0 se está no primeiro" Keyboard="Numeric" Style="{StaticResource Field}" />
 
-          <Label Text="Quando começou este alinhador" Style="{StaticResource Body}" Margin="0,12,0,0" />
+          <Label Text="Início do ciclo do alinhador" Style="{StaticResource Body}" Margin="0,12,0,0" />
           <DatePicker Date="{Binding StartedOn}"
                       MaximumDate="{Binding Today}"
                       Format="d MMMM yyyy"

@@ -5,4 +5,7 @@ public interface IDatabaseKeyProvider
 {
     /// <returns>A 32-byte key, created on first use.</returns>
     Task<byte[]> GetOrCreateKeyAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>Keeps another key from now on: the one of a restored backup.</summary>
+    Task ReplaceKeyAsync(byte[] key, CancellationToken cancellationToken = default);
 }

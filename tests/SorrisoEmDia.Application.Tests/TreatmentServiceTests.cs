@@ -94,6 +94,16 @@ public class TreatmentServiceTests
     }
 
     [Fact]
+    public async Task Keeps_the_aligners_used_before_the_app()
+    {
+        await _service.StartAlignersAsync(Setup());
+
+        await _service.SetAlignersUsedAsync(12);
+
+        Assert.Equal(13, (await _service.LoadAsync())!.Aligners!.CurrentNumber);
+    }
+
+    [Fact]
     public async Task The_start_cannot_be_moved_to_the_future()
     {
         await _service.StartAlignersAsync(Setup());
@@ -106,4 +116,26 @@ public class TreatmentServiceTests
     [Fact]
     public async Task Changes_need_a_setup_first() =>
         await Assert.ThrowsAsync<InvalidOperationException>(() => _service.ConfirmChangeAsync());
+
+    [Fact]
+    public async Task Received_aligners_are_added_to_the_stock()
+    {
+        await _service.StartAlignersAsync(Setup(stock: 2));
+
+        await _service.AddStockAsync(6);
+
+        Assert.Equal(8, (await _service.LoadAsync())?.Aligners?.Stock.Quantity);
+    }
+
+    [Fact]
+    public async Task Receiving_none_is_refused_and_saves_nothing()
+    {
+        await _service.StartAlignersAsync(Setup(stock: 2));
+        var saves = _repository.Saves;
+
+        var error = await Assert.ThrowsAsync<DomainException>(() => _service.AddStockAsync(0));
+
+        Assert.Equal(DomainError.InvalidQuantity, error.Error);
+        Assert.Equal(saves, _repository.Saves);
+    }
 }

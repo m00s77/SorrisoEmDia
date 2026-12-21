@@ -79,11 +79,18 @@ public sealed class TreatmentService(ITreatmentRepository repository, TimeProvid
     public Task<Treatment> SetStockAsync(int quantity, CancellationToken cancellationToken = default) =>
         UpdateAlignersAsync(plan => plan.Stock.SetQuantity(quantity), cancellationToken);
 
+    /// <summary>Aligners received from the clinic are added to the ones at home.</summary>
+    public Task<Treatment> AddStockAsync(int received, CancellationToken cancellationToken = default) =>
+        UpdateAlignersAsync(plan => plan.Stock.Add(received), cancellationToken);
+
     public Task<Treatment> SetStockAlertAsync(int alertAt, CancellationToken cancellationToken = default) =>
         UpdateAlignersAsync(plan => plan.Stock.SetAlertAt(alertAt), cancellationToken);
 
     public Task<Treatment> SetDaysPerAlignerAsync(int days, CancellationToken cancellationToken = default) =>
         UpdateAlignersAsync(plan => plan.ChangeDuration(days), cancellationToken);
+
+    public Task<Treatment> SetAlignersUsedAsync(int used, CancellationToken cancellationToken = default) =>
+        UpdateAlignersAsync(plan => plan.CorrectAlignersUsed(used), cancellationToken);
 
     public Task<Treatment> CorrectStartAsync(DateOnly startedOn, CancellationToken cancellationToken = default) =>
         UpdateAlignersAsync(

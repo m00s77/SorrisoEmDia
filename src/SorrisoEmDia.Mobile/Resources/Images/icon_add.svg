@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A thick plus with round ends, to sit with the gear. -->
+<svg width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+  <path d="M12 3.5v17M3.5 12h17" stroke="#F6DA6F" stroke-width="4.6" stroke-linecap="round" />
+</svg>

@@ -27,6 +27,15 @@
                     FontSize="17"
                     TextColor="{StaticResource Ink}" />
 
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Margin="0,16,0,0">
+          <VerticalStackLayout>
+            <Label Text="Adicionar ao calendário" Style="{StaticResource Body}" />
+            <Label Text="Abre o calendário do telemóvel, por exemplo o Google Calendar, para guardar." Style="{StaticResource Caption}" FontSize="15" />
+          </VerticalStackLayout>
+          <Switch Grid.Column="1" IsToggled="{Binding AddToCalendar}" OnColor="{StaticResource Accent}" VerticalOptions="Center"
+                  SemanticProperties.Description="Adicionar ao calendário" />
+        </Grid>
+
         <Label Text="{Binding Error}" IsVisible="{Binding HasError}" Style="{StaticResource ErrorText}" Margin="0,12,0,0" />
 
         <Button Text="Guardar marcação"

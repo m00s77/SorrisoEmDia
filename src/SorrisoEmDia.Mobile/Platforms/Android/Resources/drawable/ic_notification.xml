@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A simple tooth, white on transparent: Android tints the small icon itself. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+  <path android:fillColor="#FFFFFFFF"
+      android:pathData="M7,3C4.8,3 3,4.9 3,7.3c0,2.2 0.9,3.5 1.6,5.1 0.6,1.5 0.9,3.4 1.3,5.6 0.3,1.7 0.8,3 2,3 1.3,0 1.6,-1.6 1.9,-3.4 0.3,-1.6 0.6,-2.8 2.2,-2.8s1.9,1.2 2.2,2.8c0.3,1.8 0.6,3.4 1.9,3.4 1.2,0 1.7,-1.3 2,-3 0.4,-2.2 0.7,-4.1 1.3,-5.6C21.1,10.8 21,9.5 21,7.3 21,4.9 19.2,3 17,3c-1.9,0 -3,1 -5,1S8.9,3 7,3z" />
+</vector>

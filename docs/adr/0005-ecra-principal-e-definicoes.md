@@ -9,7 +9,8 @@ No passo 3, os acertos do tratamento (stock, dias por alinhador, aviso, data de 
 ## Decisão
 
 - **Ecrã principal:** três cartões, por esta ordem: próxima consulta, alinhadores em stock e dias para a troca. Com aparelho fixo, só a consulta. Ficam aqui apenas as ações do dia a dia: confirmar a troca, anular a troca de hoje e confirmar que se foi à consulta.
-- **Botão `+` na consulta:** abre um menu para pedir marcação (ligar, SMS, WhatsApp ou email, já preenchidos), registar a marcação que a clínica deu, ligar para a clínica e, com marcação, confirmar ou desmarcar. A app nunca envia nada sozinha e não pede permissão de SMS.
+- **Botão `+` na consulta:** abre uma folha com ícones (`MenuSheet`). Primeiro os contactos da clínica: enviar SMS, enviar email (os dois com o pedido de marcação já escrito) e ligar. Depois, separado por uma linha, registar a consulta e, com marcação, confirmar ou desmarcar. A app nunca envia nada sozinha e não pede permissão de SMS. O WhatsApp saiu do menu em 21 de dezembro de 2026, a pedido; o `ContactLauncher` ainda o sabe abrir.
+- **Folhas em vez de diálogos:** desde 21 de dezembro de 2026, a confirmação da troca e a roda dos alinhadores recebidos usam folhas iguais à do `+` (`ConfirmSheet`, `NumberSheet`), com as cores da app. Os diálogos do Android ficavam cinzentos e com letra pequena.
 - **Definições:** um ecrã à parte, aberto pela roda dentada, com os acertos do tratamento, o intervalo entre consultas, os dados do utilizador (nome, telefone) e os da clínica (nome, morada, dentista, telefone, email).
 - **Configuração inicial:** começa pela escolha entre alinhadores e aparelho fixo. Para o aparelho fixo pede a última consulta e, se houver, de quantas em quantas semanas.
 - **Consultas sem intervalo fixo:** `AppointmentPlan.IntervalDays` passa a ser opcional. Sem intervalo, a app segue só as marcações registadas e não lembra de marcar. Um tratamento com alinhadores ganha as consultas na primeira marcação.

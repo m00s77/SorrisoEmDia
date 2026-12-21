@@ -3,13 +3,17 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="SorrisoEmDia.Mobile.App">
   <Application.Resources>
-    <Color x:Key="Ground">#2046B4</Color>
-    <Color x:Key="GroundDeep">#132D77</Color>
+    <!--
+      The logo's blue for the pages; a deeper shade of it for cards and fields, where most of the text is,
+      so white and yellow keep enough contrast. The same values are in tools/logo.py and colors.xml.
+    -->
+    <Color x:Key="Ground">#418EAA</Color>
+    <Color x:Key="GroundDeep">#2A6F88</Color>
     <Color x:Key="Ink">#FFFFFF</Color>
-    <Color x:Key="Soft">#CED6EF</Color>
-    <Color x:Key="Line">#758CD0</Color>
+    <Color x:Key="Soft">#E3F1F6</Color>
+    <Color x:Key="Line">#A9D3E1</Color>
     <Color x:Key="Accent">#F6DA6F</Color>
-    <Color x:Key="OnAccent">#132D77</Color>
+    <Color x:Key="OnAccent">#1D5266</Color>
 
     <Style x:Key="Title" TargetType="Label">
       <Setter Property="FontSize" Value="28" />
@@ -98,6 +102,14 @@
         </VisualStateGroupList>
       </Setter>
     </Style>
+    <!-- A round button with a filled yellow icon: settings and the visit's +. -->
+    <Style x:Key="IconButton" TargetType="ImageButton">
+      <Setter Property="BackgroundColor" Value="{StaticResource GroundDeep}" />
+      <Setter Property="CornerRadius" Value="28" />
+      <Setter Property="WidthRequest" Value="56" />
+      <Setter Property="HeightRequest" Value="56" />
+      <Setter Property="Padding" Value="14" />
+    </Style>
     <Style x:Key="Field" TargetType="Entry">
       <Setter Property="FontSize" Value="17" />
       <Setter Property="TextColor" Value="{StaticResource Ink}" />
@@ -107,6 +119,15 @@
     </Style>
     <Style x:Key="TextField" TargetType="Entry" BasedOn="{StaticResource Field}">
       <Setter Property="Keyboard" Value="Text" />
+    </Style>
+    <Style x:Key="Tab" TargetType="Button">
+      <Setter Property="BackgroundColor" Value="Transparent" />
+      <Setter Property="TextColor" Value="{StaticResource Ink}" />
+      <Setter Property="FontSize" Value="14" />
+      <Setter Property="FontAttributes" Value="Bold" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="CornerRadius" Value="22" />
+      <Setter Property="HeightRequest" Value="48" />
     </Style>
     <Style x:Key="Card" TargetType="Border">
       <Setter Property="BackgroundColor" Value="{StaticResource GroundDeep}" />

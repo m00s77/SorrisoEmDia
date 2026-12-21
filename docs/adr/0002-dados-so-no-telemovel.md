@@ -12,6 +12,6 @@ A versão 1 não tem conta. Os dados ficam no telemóvel, cifrados, e passam par
 
 ## Consequências
 
-- Funciona sem internet e sem custos de alojamento.
+- Funciona sem internet e sem custos de alojamento. A única exceção é a pesquisa de clínica (ADR 0008), que envia só o texto pesquisado.
 - Dois equipamentos não ficam sincronizados.
 - Sem cópia de segurança, perder o telemóvel é perder os dados. A app tem de o dizer.

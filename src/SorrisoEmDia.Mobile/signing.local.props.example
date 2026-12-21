@@ -1,0 +1,11 @@
+<!--
+  Copy to signing.local.props (ignored by git) to sign Release builds with the upload key for Google Play.
+  The keystore stays outside the repository. Its password is never written here: it is read from the
+  environment variable SORRISO_SIGNING_PASSWORD, used for both the keystore and the key. See docs/publicacao.md.
+-->
+<Project>
+  <PropertyGroup>
+    <AndroidSigningKeyStore>C:\Users\me\keys\sorriso-em-dia-upload.jks</AndroidSigningKeyStore>
+    <AndroidSigningKeyAlias>upload</AndroidSigningKeyAlias>
+  </PropertyGroup>
+</Project>

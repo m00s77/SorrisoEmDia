@@ -20,4 +20,7 @@ public sealed class SecureStorageKeyProvider(ISecureStorage storage) : IDatabase
         await storage.SetAsync(KeyName, Convert.ToBase64String(key));
         return key;
     }
+
+    public Task ReplaceKeyAsync(byte[] key, CancellationToken cancellationToken = default) =>
+        storage.SetAsync(KeyName, Convert.ToBase64String(key));
 }

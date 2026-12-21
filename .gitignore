@@ -10,3 +10,7 @@ TestResults/
 *.keystore
 *.jks
 *.p12
+
+# Local secrets (Google Places key, where the signing keystore is)
+secrets.local.props
+signing.local.props

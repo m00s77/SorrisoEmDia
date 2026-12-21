@@ -6,8 +6,9 @@ App móvel para alinhadores dentários e aparelho fixo. É um projeto de portfó
 
 - `dotnet test tests/SorrisoEmDia.Domain.Tests`
 - `dotnet test tests/SorrisoEmDia.Application.Tests`
-- `dotnet test tests/SorrisoEmDia.Infrastructure.Tests` (SQLCipher real, num ficheiro temporário)
+- `dotnet test tests/SorrisoEmDia.Infrastructure.Tests` (SQLite3 Multiple Ciphers real, no formato SQLCipher 4, num ficheiro temporário)
 - `dotnet build src/SorrisoEmDia.Mobile -t:Run` (instala e abre no Android ligado por USB)
+- `dotnet publish src/SorrisoEmDia.Mobile -f net11.0-android -c Release -o publish` (AAB para a Google Play; assinatura em `docs/publicacao.md`)
 
 ## Estado
 
@@ -17,8 +18,12 @@ Fase 2:
 - Passo 1 (app MAUI mínima): confirmado no Pixel 9.
 - Passo 2 (tratamento guardado em SQLite cifrada): compilado e a abrir no Pixel 9.
 - Passo 3 (configuração inicial e ecrã principal): compilado e a abrir no Pixel 9.
-- Passo 3b (ADR 0005): ecrã principal só com consulta, stock e dias; definições à parte; escolha alinhadores/aparelho fixo; marcações com `+`; dados do utilizador e da clínica. Os 90 testes passam. No Pixel 9 vistos o ecrã principal, o menu `+`, a marcação e as definições. Falta ver no Galaxy A13 e a configuração inicial num telemóvel sem dados.
-- O Android avisa que `libe_sqlcipher.so` (arm64) não tem o segmento RELRO alinhado a 16 KB. Resolver antes de publicar.
+- Passo 3b (ADR 0005): ecrã principal e definições separados, escolha alinhadores/aparelho fixo, marcações com `+`, contactos.
+- Versão 0.2.0 (ADR 0006 e 0007): ecrã principal com troca, consulta (`+` em baixo à direita) e stock (tocar soma os recebidos), confirmação da troca, versão e link no fundo; definições com separadores Eu, Dentista, Tratamento e Opções; notificações locais por tipo; marcação para o calendário; widget da troca; SQLite3 Multiple Ciphers (corrige o aviso de 16 KB). Os testes passam. Instalado no Pixel 9: aviso de 16 KB desaparecido, dados antigos abertos, alarmes agendados.
+- Por confirmar: notificação a aparecer de facto, widget no ecrã principal, calendário e definições com separadores no Pixel 9; tudo no Galaxy A13. A configuração inicial num telemóvel sem dados já foi vista na cópia de teste.
+- Documentos no separador Tratamento (ADR 0009): cifrados na base de dados, até 20 MB. Anexar e apagar ainda por experimentar no telemóvel.
+- Produção (ADR 0010): cópia automática e transferência entre telemóveis desligadas; "Começar de novo" quando a base não abre com a chave; cópia de segurança com palavra-passe (Opções, e repor na configuração inicial). Testado no Pixel 9 numa cópia da app (`pt.sorrisoemdia.apptest`): criar, palavra-passe errada, repor numa instalação nova e por cima de dados. 129 testes.
+- Pesquisa de clínica no separador Dentista (ADR 0008): OpenStreetMap, ou Google Places quando há chave em `secrets.local.props` (ignorado pelo git). Testada no Pixel 9 com OpenStreetMap; o Google ainda não, por falta de chave. A app pede INTERNET só para isto.
 
 ## Equipamentos
 
@@ -30,7 +35,7 @@ Fase 2:
 ## Âmbito da versão 1
 
 - Foco na troca do alinhador e nas consultas. Horas de uso e pausas diárias ficam de fora.
-- Duração por alinhador configurável. É possível começar a meio do tratamento, trocar mais cedo ou mais tarde, anular uma troca e corrigir a data.
+- Duração por alinhador configurável. É possível começar a meio do tratamento (campo "Alinhadores já utilizados", também nas definições), trocar mais cedo ou mais tarde, anular uma troca e corrigir a data.
 - Notificação no último dia e todos os dias até confirmar. Hora à escolha e opção de adiar.
 - Aviso de stock no último alinhador, configurável para o penúltimo ou antes.
 - Pedido de alinhadores: abre SMS, WhatsApp ou email já preenchido. É o utilizador que envia. Não pedir permissão de SMS.
@@ -52,28 +57,35 @@ Clean Architecture leve com MVVM: `Domain`, `Application`, `Infrastructure`, `Mo
 - Não usar MediatR, repositórios genéricos nem microserviços.
 - Dentro de `SorrisoEmDia.*`, `Application` é o namespace do projeto. Para a classe do MAUI, escrever `Microsoft.Maui.Controls.Application`.
 - Ecrãs em MVVM simples: `ObservableObject` e `PageViewModel` próprios, sem toolkit. Navegação por Shell: rotas raiz `//main` e `//setup`, e `settings` e `appointment` por cima da principal (ver `Routes`).
+- Cores em `App.xaml`: fundo `#418EAA` (azul do logótipo) e quadros `#2A6F88`, para o texto ter contraste. Menus, confirmações e a roda de números são folhas que sobem do fundo (`Sheets/`: `MenuSheet`, `ConfirmSheet`, `NumberSheet`), nunca `DisplayAlert` nem diálogos do Android. Ícones em SVG em `Resources/Images`; os botões redondos usam o estilo `IconButton` com ícone cheio a amarelo.
 - O ecrã principal mostra só consulta, stock e dias para a troca. Acertos e contactos ficam nas definições.
 - Cada ação do ecrã passa pelo `TreatmentService` (ou `ContactsService`), que carrega, aplica uma regra e guarda. Se a regra recusa, nada é guardado.
-- Os contactos (`ContactDetails`) guardam-se à parte do tratamento, numa tabela própria da mesma base cifrada (`EncryptedDatabase`).
+- Versões: `ApplicationDisplayVersion` (SemVer) e `ApplicationVersion` (inteiro, sobe a cada APK para a Google Play) no `SorrisoEmDia.Mobile.csproj`. Atualizar o `CHANGELOG.md` a cada versão.
+- Código só do Android fica em `Platforms/Android`, por trás de interfaces em `Services` (`ICalendarLauncher`, `ITreatmentWidget`, `INotificationScheduler`), para um dia haver iOS.
+- Recetores e widget têm nomes Java fixos (`pt.sorrisoemdia.app.*`). Não os mudar: um widget já colocado deixaria de funcionar.
+- Os contactos (`ContactDetails`) guardam-se à parte do tratamento, numa tabela própria da mesma base cifrada (`EncryptedDatabase`). Os documentos também, uma linha por ficheiro (`SqliteDocumentStore`).
 - Não usar `x:DataType="{x:Null}"`: o gerador de XAML do .NET 11 recusa-o. `DatePicker.Date` e `TimePicker.Time` já são anuláveis.
+- Logótipo, ícone, ecrã de arranque (logótipo inteiro, 150x46 dp para caber no círculo do Android 12+) e dente do widget saem de `tools/logo.py` (fundo `#418EAA`, letra Roboto Light em contornos guardados em `tools/wordmark.txt`). Para os mudar, editar o script e correr `python tools/logo.py`; não editar os ficheiros gerados. Não copiar marcas de outras empresas (por exemplo, o dente do smiller).
 - Textos só em português por agora. Ficam no ViewModel e em `ErrorMessages`, para passar a recursos quando entrar o inglês.
 - O tratamento guarda-se inteiro como JSON (`TreatmentSnapshot`) numa só linha da base de dados. Ver ADR 0004.
 
 ## Decisões para as próximas fases
 
 - Android primeiro, depois Huawei. Por isso, nada de serviços Google (Firebase): só notificações locais.
-- SQLite cifrada com SQLCipher, com a chave protegida pelo Android Keystore. Fotos também cifradas.
-- Desligar a cópia automática do Android. Cópia de segurança própria, em ficheiro protegido por palavra-passe.
+- SQLite cifrada no formato SQLCipher 4, com SQLite3 Multiple Ciphers (ADR 0007) e a chave protegida pelo Android Keystore. Fotos também cifradas.
+- Cópia automática do Android desligada. Cópia de segurança própria, em ficheiro protegido por palavra-passe (feito, ADR 0010). Fotos, quando existirem, têm de ir na base ou na cópia.
+- Para testar o que apaga ou substitui dados, usar uma cópia da app: `-p:ApplicationId=pt.sorrisoemdia.apptest -p:ApplicationTitle="Sorriso Teste"`, e desinstalá-la no fim. Nunca nos dados reais do telemóvel.
 - O widget recebe só dias e stock, nunca dados pessoais.
 - Sem SDK de publicidade ou de estatísticas.
 - A app lembra o plano do dentista. Não recomenda durações nem avalia o tratamento.
-- Lançamento gratuito. Identificador Android por decidir; não pode mudar depois de publicar.
-- O repositório é público: nunca incluir chaves de assinatura, palavras-passe ou dados pessoais.
+- Lançamento gratuito. Identificador Android: `pt.sorrisoemdia.app` (decidido; não pode mudar depois de publicar). Política de privacidade em `docs/privacidade.md` e respostas para a Play Console em `docs/google-play-seguranca-dos-dados.md`.
+- O repositório é público: nunca incluir chaves de assinatura, palavras-passe, chaves de API ou dados pessoais. A keystore de envio fica fora do repositório (`signing.local.props`, ignorado) e a palavra-passe em `SORRISO_SIGNING_PASSWORD`.
 
 ## Próximo passo: fase 2
 
-4. Agendar as notificações do `NotificationPlanner`, pedir autorização no Android 13 ou superior e reagendar após reiniciar.
-5. Renovar o plano de notificações antes de acabarem os 30 dias.
+4. ~~Agendar as notificações, pedir autorização e reagendar após reiniciar~~ (feito na 0.2.0).
+5. ~~Renovar o plano de notificações antes de acabarem os 30 dias~~ (feito na 0.2.0).
 6. Alargar o CI para gerar o APK.
+7. Adiar uma notificação.
 
-Fase 3: perfil, clínica e pedido. Fase 4: widget, fotos e cópia de segurança. Depois: teste fechado na Google Play (12 testadores durante 14 dias).
+Fase 3: pedido de alinhadores (perfil, clínica e pedido de marcação já existem). Fase 4: fotos e cópia de segurança (o widget já existe). Depois: teste fechado na Google Play (12 testadores durante 14 dias).

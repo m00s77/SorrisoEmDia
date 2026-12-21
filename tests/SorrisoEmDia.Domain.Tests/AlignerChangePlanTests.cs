@@ -153,4 +153,51 @@ public class AlignerChangePlanTests
         Expect.Error(DomainError.InvalidAlignerNumber, () => Plan(number: 0));
         Expect.Error(DomainError.InvalidAlignerNumber, () => Plan(number: 8, total: 7));
     }
+
+    [Fact]
+    public void Setting_the_aligners_used_moves_the_current_number_and_renumbers_the_changes()
+    {
+        var plan = Plan();
+        plan.Complete(Start.AddDays(14));
+
+        plan.CorrectAlignersUsed(9);
+
+        Assert.Equal(10, plan.CurrentNumber);
+        Assert.Equal(9, plan.History.Single().Number);
+    }
+
+    [Fact]
+    public void The_aligners_used_cannot_be_fewer_than_the_changes_recorded()
+    {
+        var plan = Plan();
+        plan.Complete(Start.AddDays(14));
+        plan.Complete(Start.AddDays(28));
+
+        var error = Assert.Throws<DomainException>(() => plan.CorrectAlignersUsed(1));
+
+        Assert.Equal(DomainError.FewerThanRecorded, error.Error);
+        Assert.Equal(3, plan.CurrentNumber);
+    }
+
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(20)]
+    public void The_aligners_used_stay_within_the_treatment(int used)
+    {
+        var plan = Plan(total: 20);
+
+        var error = Assert.Throws<DomainException>(() => plan.CorrectAlignersUsed(used));
+
+        Assert.Equal(DomainError.InvalidAlignerNumber, error.Error);
+    }
+
+    [Fact]
+    public void The_last_aligner_can_be_reached_by_setting_the_aligners_used()
+    {
+        var plan = Plan(total: 20);
+
+        plan.CorrectAlignersUsed(19);
+
+        Assert.True(plan.IsLastOfTreatment);
+    }
 }

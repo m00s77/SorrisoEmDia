@@ -33,4 +33,18 @@ public class TreatmentJsonTests
 
     // Records compare their lists by reference, so the history is compared as text.
     internal static string Snapshot(Treatment treatment) => TreatmentJson.Write(treatment);
+
+    [Fact]
+    public void Contacts_saved_before_the_email_field_still_read()
+    {
+        const string json = """
+            {"Version":1,"Details":{"User":{"Name":"Ana","Phone":"912345678"},
+             "Clinic":{"ClinicName":null,"Address":null,"DentistName":"Dra. Marta","Phone":null,"Email":null}}}
+            """;
+
+        var contacts = ContactsJson.Read(json);
+
+        Assert.Equal(new Application.UserProfile("Ana", "912345678", null), contacts.User);
+        Assert.Equal("Dra. Marta", contacts.Clinic.DentistName);
+    }
 }

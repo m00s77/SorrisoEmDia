@@ -11,6 +11,7 @@ public sealed class SqliteTreatmentRepositoryTests : IDisposable
     public void Dispose()
     {
         if (File.Exists(_path)) File.Delete(_path);
+        if (File.Exists(_path + ".unreadable")) File.Delete(_path + ".unreadable");
     }
 
     [Fact]
@@ -59,7 +60,36 @@ public sealed class SqliteTreatmentRepositoryTests : IDisposable
         Assert.DoesNotContain("Ana Silva", Encoding.UTF8.GetString(File.ReadAllBytes(_path)));
 
         await using var wrongKey = Open(KeyB);
-        await Assert.ThrowsAnyAsync<Exception>(() => new SqliteTreatmentRepository(wrongKey).LoadAsync());
+        await Assert.ThrowsAsync<UnreadableDatabaseException>(() => new SqliteTreatmentRepository(wrongKey).LoadAsync());
+    }
+
+    [Fact]
+    public async Task An_unreadable_file_can_be_set_aside_to_start_again()
+    {
+        await using (var database = Open(KeyA))
+            await new SqliteContactsRepository(database).SaveAsync(Details);
+
+        await using var wrongKey = Open(KeyB);
+        await Assert.ThrowsAsync<UnreadableDatabaseException>(() => new SqliteContactsRepository(wrongKey).LoadAsync());
+
+        await wrongKey.SetAsideAsync();
+
+        Assert.Null(await new SqliteContactsRepository(wrongKey).LoadAsync());
+        Assert.True(File.Exists(_path + ".unreadable"));
+    }
+
+    /// <summary>
+    /// The fixture was written by SQLitePCLRaw.bundle_e_sqlcipher 2.1.11, the library used before SQLite3 Multiple Ciphers,
+    /// with the key KeyA. Phones that already have data must keep opening it.
+    /// </summary>
+    [Fact]
+    public async Task Opens_a_file_written_by_the_previous_sqlcipher_library()
+    {
+        File.Copy(Path.Combine(AppContext.BaseDirectory, "Fixtures", "sqlcipher4-written-by-e_sqlcipher.db3"), _path);
+
+        await using var database = Open(KeyA);
+
+        Assert.Equal("{\"version\":1}", await database.ReadAsync(EncryptedDatabase.TreatmentTable, CancellationToken.None));
     }
 
     [Fact]
@@ -77,7 +107,7 @@ public sealed class SqliteTreatmentRepositoryTests : IDisposable
     }
 
     private static readonly ContactDetails Details = new(
-        new UserProfile("Ana Silva", "912 345 678"),
+        new UserProfile("Ana Silva", "912 345 678", "ana@example.com"),
         new ClinicContact("Clínica Sorriso", "Rua Direita 1, Lisboa", "Dra. Marta", "210 000 000", "geral@clinica.example"));
 
     private static readonly byte[] KeyA = [.. Enumerable.Range(1, 32).Select(i => (byte)i)];
@@ -88,5 +118,11 @@ public sealed class SqliteTreatmentRepositoryTests : IDisposable
     private sealed class FixedKey(byte[] key) : IDatabaseKeyProvider
     {
         public Task<byte[]> GetOrCreateKeyAsync(CancellationToken cancellationToken = default) => Task.FromResult(key);
+
+        public Task ReplaceKeyAsync(byte[] newKey, CancellationToken cancellationToken = default)
+        {
+            key = newKey;
+            return Task.CompletedTask;
+        }
     }
 }

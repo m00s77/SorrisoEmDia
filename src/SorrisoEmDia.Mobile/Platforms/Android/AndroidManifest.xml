@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- No INTERNET permission: the data stays on the phone. Debug builds add it by themselves, for the debugger. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <!-- Only for the clinic search, which sends the typed name and nothing else. The data still stays on the phone (ADR 0008). -->
+  <uses-permission android:name="android.permission.INTERNET" />
+  <!-- Local reminders: show them (Android 13+ asks the user) and plan them again after a restart. -->
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+  <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
   <!-- Android 11+ only lets the app open what it declares here: dialer, SMS, email and WhatsApp, already filled in. No SMS permission. -->
   <queries>
     <intent>
@@ -20,5 +24,6 @@
       <data android:scheme="whatsapp" />
     </intent>
   </queries>
-  <application android:allowBackup="false" android:icon="@mipmap/appicon" android:roundIcon="@mipmap/appicon_round" android:supportsRtl="true" />
+  <!-- No backup and no transfer to a new phone: see xml/data_extraction_rules.xml. -->
+  <application android:allowBackup="false" android:fullBackupContent="false" android:dataExtractionRules="@xml/data_extraction_rules" android:icon="@mipmap/appicon" android:roundIcon="@mipmap/appicon_round" android:supportsRtl="true" />
 </manifest>

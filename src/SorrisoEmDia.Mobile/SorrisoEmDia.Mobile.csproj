@@ -1,26 +1,77 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <!--
+    Optional Google Places key for the clinic search. Never in the repository: write it in secrets.local.props
+    (ignored by git, see secrets.local.props.example) or pass -p:GooglePlacesApiKey=... in CI.
+    Without it the search uses OpenStreetMap only.
+  -->
+  <Import Project="secrets.local.props" Condition="Exists('secrets.local.props')" />
+
+  <!--
+    Release signing with the upload key for Google Play. The keystore lives outside the repository and its
+    password only in an environment variable: see signing.local.props.example and docs/publicacao.md.
+    Without it, Release builds are signed with the debug key, which Google Play refuses.
+  -->
+  <Import Project="signing.local.props" Condition="Exists('signing.local.props')" />
+
+  <PropertyGroup Condition="'$(Configuration)' == 'Release' And '$(AndroidSigningKeyStore)' != ''">
+    <AndroidKeyStore>true</AndroidKeyStore>
+    <AndroidSigningKeyAlias Condition="'$(AndroidSigningKeyAlias)' == ''">upload</AndroidSigningKeyAlias>
+    <AndroidSigningStorePass Condition="'$(AndroidSigningStorePass)' == ''">env:SORRISO_SIGNING_PASSWORD</AndroidSigningStorePass>
+    <AndroidSigningKeyPass Condition="'$(AndroidSigningKeyPass)' == ''">env:SORRISO_SIGNING_PASSWORD</AndroidSigningKeyPass>
+  </PropertyGroup>
+
   <PropertyGroup>
+    <!--
+      Android by default. iOS on a Mac with -p:MobilePlatform=ios: Windows cannot finish an iOS build.
+      The iOS app is built and tried in the iPhone simulator by .github/workflows/ios.yml.
+    -->
     <TargetFramework>net11.0-android</TargetFramework>
-    <!-- Android 8.0 or newer. -->
-    <SupportedOSPlatformVersion>26.0</SupportedOSPlatformVersion>
+    <TargetFramework Condition="'$(MobilePlatform)' == 'ios'">net11.0-ios</TargetFramework>
+    <!-- Android 8.0 or newer; iOS 16 or newer. -->
+    <SupportedOSPlatformVersion Condition="$(TargetFramework.Contains('-android'))">26.0</SupportedOSPlatformVersion>
+    <SupportedOSPlatformVersion Condition="$(TargetFramework.Contains('-ios'))">16.0</SupportedOSPlatformVersion>
     <!-- 64-bit by default since .NET 9. 32-bit ARM is added for low-end phones; x64 is for the emulator. -->
-    <RuntimeIdentifiers>android-arm;android-arm64;android-x64</RuntimeIdentifiers>
+    <RuntimeIdentifiers Condition="$(TargetFramework.Contains('-android'))">android-arm;android-arm64;android-x64</RuntimeIdentifiers>
     <OutputType>Exe</OutputType>
     <UseMaui>true</UseMaui>
     <SingleProject>true</SingleProject>
 
     <ApplicationTitle>Sorriso em Dia</ApplicationTitle>
-    <!-- Provisional. It can never change after the first release on Google Play. -->
+    <!-- Final: it can never change after the first release on Google Play. -->
     <ApplicationId>pt.sorrisoemdia.app</ApplicationId>
-    <ApplicationDisplayVersion>0.1.0</ApplicationDisplayVersion>
-    <ApplicationVersion>1</ApplicationVersion>
+    <!-- Semantic version shown to the user, and a whole number that goes up with every build sent to Google Play. -->
+    <ApplicationDisplayVersion>0.2.0</ApplicationDisplayVersion>
+    <ApplicationVersion>2</ApplicationVersion>
   </PropertyGroup>
 
   <ItemGroup>
-    <MauiIcon Include="Resources/AppIcon/appicon.svg" ForegroundFile="Resources/AppIcon/appiconfg.svg" Color="#2046B4" />
-    <MauiSplashScreen Include="Resources/Splash/splash.svg" Color="#2046B4" BaseSize="128,128" />
+    <MauiIcon Include="Resources/AppIcon/appicon.svg" ForegroundFile="Resources/AppIcon/appiconfg.svg" Color="#418EAA" />
+    <!-- The logo and the menu icons. logo.svg is made by tools/logo.py. -->
+    <MauiImage Include="Resources/Images/*" />
+    <MauiSplashScreen Include="Resources/Splash/splash.svg" Color="#418EAA" BaseSize="150,46" />
   </ItemGroup>
+
+  <!-- iOS: the Keychain for the database key, and Apple's privacy manifest. -->
+  <PropertyGroup Condition="$(TargetFramework.Contains('-ios'))">
+    <CodesignEntitlements>Platforms/iOS/Entitlements.plist</CodesignEntitlements>
+  </PropertyGroup>
+  <ItemGroup Condition="$(TargetFramework.Contains('-ios'))">
+    <BundleResource Include="Platforms/iOS/Resources/PrivacyInfo.xcprivacy" LogicalName="PrivacyInfo.xcprivacy" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(GooglePlacesApiKey)' != ''">
+    <AssemblyMetadata Include="GooglePlacesApiKey" Value="$(GooglePlacesApiKey)" />
+  </ItemGroup>
+
+  <Target Name="CheckReleaseSigning" BeforeTargets="_Sign" Condition="'$(Configuration)' == 'Release' And $(TargetFramework.Contains('-android'))">
+    <Error Condition="'$(AndroidKeyStore)' == 'true' And !Exists('$(AndroidSigningKeyStore)')"
+           Text="The keystore '$(AndroidSigningKeyStore)' does not exist. See docs/publicacao.md." />
+    <Error Condition="'$(AndroidKeyStore)' == 'true' And $(AndroidSigningStorePass.StartsWith('env:')) And '$([System.Environment]::GetEnvironmentVariable($(AndroidSigningStorePass.Substring(4))))' == ''"
+           Text="Set the environment variable $(AndroidSigningStorePass.Substring(4)) to the keystore password. See docs/publicacao.md." />
+    <Warning Condition="'$(AndroidKeyStore)' != 'true'"
+             Text="Release build signed with the debug key: fine for testing, refused by Google Play. See docs/publicacao.md." />
+  </Target>
 
   <ItemGroup>
     <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />

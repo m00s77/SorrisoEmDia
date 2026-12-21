@@ -99,6 +99,21 @@ public sealed class AlignerChangePlan : IReminderPlan
         DaysPerAligner = days;
     }
 
+    /// <summary>
+    /// Sets how many aligners were worn before the current one, for someone who installed the app in the middle
+    /// of the treatment. The changes recorded in the app are numbered again to follow on from it.
+    /// </summary>
+    public void CorrectAlignersUsed(int used)
+    {
+        EnsureNotFinished();
+        if (used < 0 || used + 1 > TotalAligners) throw new DomainException(DomainError.InvalidAlignerNumber);
+        if (used < _history.Count) throw new DomainException(DomainError.FewerThanRecorded);
+
+        var shift = used + 1 - CurrentNumber;
+        for (var i = 0; i < _history.Count; i++) _history[i] = _history[i] with { Number = _history[i].Number + shift };
+        CurrentNumber = used + 1;
+    }
+
     public void CorrectStart(DateOnly startedOn)
     {
         EnsureNotFinished();

@@ -12,6 +12,7 @@ internal static class ErrorMessages
         DomainError.InvalidDuration => "Os dias por alinhador têm de estar entre 1 e 365.",
         DomainError.InvalidQuantity => "O stock não pode ser negativo.",
         DomainError.InvalidAlignerNumber => "O alinhador atual não pode passar do total.",
+        DomainError.FewerThanRecorded => "Já registou mais trocas na app do que esse número.",
         DomainError.DateBeforeStart => "Essa data é anterior ao início do alinhador anterior.",
         DomainError.DateInFuture => "A data não pode ser no futuro.",
         DomainError.DateInPast => "A data da consulta não pode ser no passado.",
@@ -21,6 +22,8 @@ internal static class ErrorMessages
         DomainError.TreatmentFinished => "O tratamento já terminou.",
         DomainError.NothingToUndo => "Não há nenhuma troca para anular.",
         DomainError.InvalidSnapshot => "Os dados guardados não puderam ser lidos.",
+        DomainError.DocumentEmpty => "O ficheiro está vazio.",
+        DomainError.DocumentTooLarge => "O ficheiro é grande demais. O máximo são 20 MB.",
         _ => Unexpected,
     };
 }

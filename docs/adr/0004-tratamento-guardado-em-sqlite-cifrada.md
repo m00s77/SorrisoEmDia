@@ -1,6 +1,6 @@
 # 0004: Tratamento guardado em SQLite cifrada
 
-**Estado:** aceite, 21 de dezembro de 2026
+**Estado:** aceite, 21 de dezembro de 2026. A biblioteca mudou no ADR 0007; o formato SQLCipher 4 mantém-se.
 
 ## Contexto
 

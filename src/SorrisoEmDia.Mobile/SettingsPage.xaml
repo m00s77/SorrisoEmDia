@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" ?>
+<!-- Four tabs, switched by the bar at the bottom: Eu, Dentista, Tratamento, Opções. -->
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:SorrisoEmDia.Mobile.ViewModels"
@@ -9,36 +10,193 @@
              Shell.ForegroundColor="{StaticResource Ink}"
              Shell.TitleColor="{StaticResource Ink}"
              BackgroundColor="{StaticResource Ground}">
-  <Grid SafeAreaEdges="Container">
+  <ContentPage.Resources>
+    <Style x:Key="SwitchRow" TargetType="Grid">
+      <Setter Property="ColumnDefinitions" Value="*,Auto" />
+      <Setter Property="ColumnSpacing" Value="12" />
+    </Style>
+  </ContentPage.Resources>
+
+  <Grid RowDefinitions="*,Auto" SafeAreaEdges="Container">
     <ScrollView>
       <VerticalStackLayout Padding="24,8,24,24" Spacing="12">
         <Label Text="{Binding Error}" IsVisible="{Binding HasError}" Style="{StaticResource ErrorText}" />
+        <Label Text="{Binding Notice}" IsVisible="{Binding HasNotice}" Style="{StaticResource Body}" />
 
-        <!-- Treatment: saved at once, like before. -->
-        <Label Text="Tratamento" Style="{StaticResource Section}" Margin="0,8,0,0" SemanticProperties.HeadingLevel="Level2" />
-        <Label Text="{Binding KindText}" Style="{StaticResource Body}" />
+        <!-- Eu. -->
+        <VerticalStackLayout Spacing="12" IsVisible="{Binding IsMeTab}">
+          <Label Text="Os meus dados" Style="{StaticResource Section}" Margin="0,8,0,0" SemanticProperties.HeadingLevel="Level2" />
+          <Label Text="Usados para assinar o pedido de marcação. Ficam só neste telemóvel, cifrados." Style="{StaticResource Caption}" FontSize="15" />
+          <Entry Text="{Binding Name}" Placeholder="Nome" Style="{StaticResource TextField}" />
+          <Entry Text="{Binding Email}" Placeholder="Email" Style="{StaticResource TextField}" Keyboard="Email" />
+          <Entry Text="{Binding Phone}" Placeholder="Telefone" Style="{StaticResource TextField}" Keyboard="Telephone" />
+          <Button Text="Guardar" Command="{Binding SaveContactsCommand}" IsEnabled="{Binding IsNotBusy}" Style="{StaticResource Primary}" Margin="0,8,0,0" />
+          <Label Text="{Binding Saved}" IsVisible="{Binding HasSaved}" Style="{StaticResource Caption}" HorizontalTextAlignment="Center" />
+        </VerticalStackLayout>
 
-        <VerticalStackLayout Spacing="12" IsVisible="{Binding IsActive}">
-          <Grid ColumnDefinitions="*,44,64,44" ColumnSpacing="8">
-            <Label Text="Alinhadores em stock" Style="{StaticResource Body}" VerticalOptions="Center" />
-            <Button Grid.Column="1" Text="−" Command="{Binding StockLessCommand}" IsEnabled="{Binding CanLowerStock}"
-                    Style="{StaticResource Round}" SemanticProperties.Description="Menos um em stock" />
-            <Label Grid.Column="2" Text="{Binding StockValue}" Style="{StaticResource Value}" />
-            <Button Grid.Column="3" Text="+" Command="{Binding StockMoreCommand}"
-                    Style="{StaticResource Round}" SemanticProperties.Description="Mais um em stock" />
+        <!-- Dentista. -->
+        <VerticalStackLayout Spacing="12" IsVisible="{Binding IsDentistTab}">
+          <Label Text="Dentista" Style="{StaticResource Section}" Margin="0,8,0,0" SemanticProperties.HeadingLevel="Level2" />
+
+          <!-- Search: fills the fields below, which stay editable. Nothing is saved until "Guardar". -->
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <Entry Text="{Binding SearchText}" Placeholder="Procurar clínica pelo nome" Style="{StaticResource TextField}"
+                   ReturnType="Search" ReturnCommand="{Binding SearchClinicCommand}" />
+            <Button Grid.Column="1" Text="Procurar" Command="{Binding SearchClinicCommand}" IsEnabled="{Binding IsNotBusy}"
+                    Style="{StaticResource Secondary}" />
           </Grid>
+          <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding SearchResults}">
+            <BindableLayout.ItemTemplate>
+              <DataTemplate x:DataType="vm:ClinicResult">
+                <Border Padding="14,10" StrokeThickness="0" BackgroundColor="{StaticResource GroundDeep}"
+                        SemanticProperties.Description="{Binding Name}" SemanticProperties.Hint="Preenche os campos com esta clínica">
+                  <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="12" />
+                  </Border.StrokeShape>
+                  <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:SettingsViewModel}}, Path=PickClinicCommand, x:DataType=vm:SettingsViewModel}"
+                                          CommandParameter="{Binding .}" />
+                  </Border.GestureRecognizers>
+                  <VerticalStackLayout Spacing="2">
+                    <Label Text="{Binding Name}" Style="{StaticResource Body}" FontAttributes="Bold" />
+                    <Label Text="{Binding Details}" Style="{StaticResource Caption}" FontSize="15" />
+                  </VerticalStackLayout>
+                </Border>
+              </DataTemplate>
+            </BindableLayout.ItemTemplate>
+          </VerticalStackLayout>
+          <Label Text="{Binding SearchStatus}" IsVisible="{Binding HasSearchStatus}" Style="{StaticResource Caption}" FontSize="15" />
 
-          <Grid ColumnDefinitions="*,44,64,44" ColumnSpacing="8">
-            <Label Text="Dias por alinhador" Style="{StaticResource Body}" VerticalOptions="Center" />
-            <Button Grid.Column="1" Text="−" Command="{Binding DaysLessCommand}" IsEnabled="{Binding CanLowerDays}"
-                    Style="{StaticResource Round}" SemanticProperties.Description="Menos um dia por alinhador" />
-            <Label Grid.Column="2" Text="{Binding DaysValue}" Style="{StaticResource Value}" />
-            <Button Grid.Column="3" Text="+" Command="{Binding DaysMoreCommand}" IsEnabled="{Binding CanRaiseDays}"
-                    Style="{StaticResource Round}" SemanticProperties.Description="Mais um dia por alinhador" />
+          <Entry Text="{Binding ClinicName}" Placeholder="Nome da clínica (opcional)" Style="{StaticResource TextField}" />
+          <Entry Text="{Binding DentistName}" Placeholder="Nome do médico dentista" Style="{StaticResource TextField}" />
+          <Entry Text="{Binding ClinicEmail}" Placeholder="Email" Style="{StaticResource TextField}" Keyboard="Email" />
+          <Entry Text="{Binding ClinicPhone}" Placeholder="Telefone" Style="{StaticResource TextField}" Keyboard="Telephone" />
+          <Editor Text="{Binding Address}" Placeholder="Morada" AutoSize="TextChanges" FontSize="17"
+                  TextColor="{StaticResource Ink}" PlaceholderColor="{StaticResource Soft}" BackgroundColor="{StaticResource GroundDeep}" />
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+            <Button Text="Ver no mapa" Command="{Binding ShowOnMapCommand}" IsEnabled="{Binding HasAddress}" Style="{StaticResource Secondary}" />
+            <Button Grid.Column="1" Text="Direções" Command="{Binding DirectionsCommand}" IsEnabled="{Binding HasAddress}" Style="{StaticResource Secondary}" />
           </Grid>
+          <Button Text="Guardar" Command="{Binding SaveContactsCommand}" IsEnabled="{Binding IsNotBusy}" Style="{StaticResource Primary}" Margin="0,8,0,0" />
+          <Label Text="{Binding Saved}" IsVisible="{Binding HasSaved}" Style="{StaticResource Caption}" HorizontalTextAlignment="Center" />
+        </VerticalStackLayout>
+
+        <!-- Tratamento: saved at once. -->
+        <VerticalStackLayout Spacing="12" IsVisible="{Binding IsTreatmentTab}">
+          <Label Text="Tratamento" Style="{StaticResource Section}" Margin="0,8,0,0" SemanticProperties.HeadingLevel="Level2" />
+          <Label Text="{Binding KindText}" Style="{StaticResource Body}" />
+
+          <VerticalStackLayout Spacing="12" IsVisible="{Binding IsActive}">
+            <Grid ColumnDefinitions="*,44,64,44" ColumnSpacing="8">
+              <Label Text="Alinhadores já utilizados" Style="{StaticResource Body}" VerticalOptions="Center" />
+              <Button Grid.Column="1" Text="−" Command="{Binding UsedLessCommand}" IsEnabled="{Binding CanLowerUsed}"
+                      Style="{StaticResource Round}" SemanticProperties.Description="Menos um alinhador utilizado" />
+              <Label Grid.Column="2" Text="{Binding UsedValue}" Style="{StaticResource Value}" />
+              <Button Grid.Column="3" Text="+" Command="{Binding UsedMoreCommand}" IsEnabled="{Binding CanRaiseUsed}"
+                      Style="{StaticResource Round}" SemanticProperties.Description="Mais um alinhador utilizado" />
+            </Grid>
+            <Label Text="{Binding UsedCaption}" Style="{StaticResource Caption}" FontSize="15" />
+
+            <Grid ColumnDefinitions="*,44,64,44" ColumnSpacing="8">
+              <Label Text="Alinhadores em stock" Style="{StaticResource Body}" VerticalOptions="Center" />
+              <Button Grid.Column="1" Text="−" Command="{Binding StockLessCommand}" IsEnabled="{Binding CanLowerStock}"
+                      Style="{StaticResource Round}" SemanticProperties.Description="Menos um em stock" />
+              <Label Grid.Column="2" Text="{Binding StockValue}" Style="{StaticResource Value}" />
+              <Button Grid.Column="3" Text="+" Command="{Binding StockMoreCommand}"
+                      Style="{StaticResource Round}" SemanticProperties.Description="Mais um em stock" />
+            </Grid>
+
+            <Grid ColumnDefinitions="*,44,64,44" ColumnSpacing="8">
+              <Label Text="Dias por alinhador" Style="{StaticResource Body}" VerticalOptions="Center" />
+              <Button Grid.Column="1" Text="−" Command="{Binding DaysLessCommand}" IsEnabled="{Binding CanLowerDays}"
+                      Style="{StaticResource Round}" SemanticProperties.Description="Menos um dia por alinhador" />
+              <Label Grid.Column="2" Text="{Binding DaysValue}" Style="{StaticResource Value}" />
+              <Button Grid.Column="3" Text="+" Command="{Binding DaysMoreCommand}" IsEnabled="{Binding CanRaiseDays}"
+                      Style="{StaticResource Round}" SemanticProperties.Description="Mais um dia por alinhador" />
+            </Grid>
+
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+              <Label Text="Início do ciclo do alinhador" Style="{StaticResource Body}" VerticalOptions="Center" />
+              <DatePicker Grid.Column="1" Date="{Binding StartedOn}" MaximumDate="{Binding Today}"
+                          Format="d MMM yyyy" FontSize="17" TextColor="{StaticResource Ink}" />
+            </Grid>
+          </VerticalStackLayout>
 
           <Grid ColumnDefinitions="*,44,112,44" ColumnSpacing="8">
-            <Label Text="Aviso de stock" Style="{StaticResource Body}" VerticalOptions="Center" />
+            <Label Text="Consultas a cada" Style="{StaticResource Body}" VerticalOptions="Center" />
+            <Button Grid.Column="1" Text="−" Command="{Binding IntervalLessCommand}" IsEnabled="{Binding CanLowerInterval}"
+                    Style="{StaticResource Round}" SemanticProperties.Description="Consultas mais seguidas" />
+            <Label Grid.Column="2" Text="{Binding IntervalValue}" Style="{StaticResource Value}" FontSize="15" />
+            <Button Grid.Column="3" Text="+" Command="{Binding IntervalMoreCommand}" IsEnabled="{Binding CanRaiseInterval}"
+                    Style="{StaticResource Round}" SemanticProperties.Description="Consultas mais espaçadas" />
+          </Grid>
+          <Label Text="Com intervalo, a app lembra de marcar duas semanas antes." Style="{StaticResource Caption}" FontSize="15" />
+
+          <!-- Documents: plan, invoices, prescriptions. Kept in the encrypted database. -->
+          <Label Text="Documentos" Style="{StaticResource Section}" SemanticProperties.HeadingLevel="Level2" />
+          <Label Text="O plano do dentista, faturas ou receitas. Ficam só neste telemóvel, cifrados." Style="{StaticResource Caption}" FontSize="15" />
+          <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding Documents}">
+            <BindableLayout.ItemTemplate>
+              <DataTemplate x:DataType="vm:DocumentItem">
+                <Border Padding="12,8,4,8" StrokeThickness="0" BackgroundColor="{StaticResource GroundDeep}">
+                  <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="14" />
+                  </Border.StrokeShape>
+                  <Grid ColumnDefinitions="36,*,48">
+                    <Grid.GestureRecognizers>
+                      <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:SettingsViewModel}}, Path=OpenDocumentCommand, x:DataType=vm:SettingsViewModel}"
+                                            CommandParameter="{Binding .}" />
+                    </Grid.GestureRecognizers>
+                    <Image Source="icon_document.png" WidthRequest="24" HeightRequest="24" VerticalOptions="Center" HorizontalOptions="Start" />
+                    <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center"
+                                         SemanticProperties.Description="{Binding Name}" SemanticProperties.Hint="Abre o documento">
+                      <Label Text="{Binding Name}" Style="{StaticResource Body}" LineBreakMode="MiddleTruncation" MaxLines="1" />
+                      <Label Text="{Binding Details}" Style="{StaticResource Caption}" FontSize="14" />
+                    </VerticalStackLayout>
+                    <ImageButton Grid.Column="2" Source="icon_delete.png" Padding="12" BackgroundColor="Transparent"
+                                 Clicked="OnDeleteDocumentClicked" CommandParameter="{Binding .}"
+                                 SemanticProperties.Description="Apagar o documento" />
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </BindableLayout.ItemTemplate>
+          </VerticalStackLayout>
+          <Button Text="Anexar documento" Command="{Binding AttachDocumentCommand}" IsEnabled="{Binding IsNotBusy}" Style="{StaticResource Secondary}" />
+        </VerticalStackLayout>
+
+        <!-- Opções: reminders, saved at once. -->
+        <VerticalStackLayout Spacing="12" IsVisible="{Binding IsOptionsTab}">
+          <Label Text="Avisos" Style="{StaticResource Section}" Margin="0,8,0,0" SemanticProperties.HeadingLevel="Level2" />
+
+          <Border Style="{StaticResource Notice}" IsVisible="{Binding NotificationsBlocked}">
+            <VerticalStackLayout Spacing="8">
+              <Label Text="O telemóvel não deixa a app mostrar notificações. Sem isso, os avisos não aparecem."
+                     FontSize="15" TextColor="{StaticResource OnAccent}" />
+              <Button Text="Abrir as definições do telemóvel" Command="{Binding OpenPhoneSettingsCommand}"
+                      BackgroundColor="{StaticResource GroundDeep}" TextColor="{StaticResource Ink}" CornerRadius="20" />
+            </VerticalStackLayout>
+          </Border>
+
+          <Grid Style="{StaticResource SwitchRow}" IsVisible="{Binding HasAligners}">
+            <VerticalStackLayout>
+              <Label Text="Troca de alinhador" Style="{StaticResource Body}" />
+              <Label Text="No último dia, e todos os dias até confirmar." Style="{StaticResource Caption}" FontSize="15" />
+            </VerticalStackLayout>
+            <Switch Grid.Column="1" IsToggled="{Binding RemindChange}" OnColor="{StaticResource Accent}" VerticalOptions="Center"
+                    SemanticProperties.Description="Aviso de troca de alinhador" />
+          </Grid>
+
+          <Grid Style="{StaticResource SwitchRow}" IsVisible="{Binding HasAligners}">
+            <VerticalStackLayout>
+              <Label Text="Stock" Style="{StaticResource Body}" />
+              <Label Text="Quando restam poucos alinhadores em casa." Style="{StaticResource Caption}" FontSize="15" />
+            </VerticalStackLayout>
+            <Switch Grid.Column="1" IsToggled="{Binding RemindStock}" OnColor="{StaticResource Accent}" VerticalOptions="Center"
+                    SemanticProperties.Description="Aviso de stock" />
+          </Grid>
+
+          <Grid ColumnDefinitions="*,44,112,44" ColumnSpacing="8" IsVisible="{Binding IsActive}">
+            <Label Text="Avisar o stock" Style="{StaticResource Body}" VerticalOptions="Center" />
             <Button Grid.Column="1" Text="−" Command="{Binding AlertLessCommand}" IsEnabled="{Binding CanLowerAlert}"
                     Style="{StaticResource Round}" SemanticProperties.Description="Avisar mais tarde" />
             <Label Grid.Column="2" Text="{Binding AlertValue}" Style="{StaticResource Value}" FontSize="15" />
@@ -46,48 +204,72 @@
                     Style="{StaticResource Round}" SemanticProperties.Description="Avisar mais cedo" />
           </Grid>
 
-          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-            <Label Text="Início deste alinhador" Style="{StaticResource Body}" VerticalOptions="Center" />
-            <DatePicker Grid.Column="1"
-                        Date="{Binding StartedOn}"
-                        MaximumDate="{Binding Today}"
-                        Format="d MMM yyyy"
-                        FontSize="17"
-                        TextColor="{StaticResource Ink}" />
+          <Grid Style="{StaticResource SwitchRow}">
+            <VerticalStackLayout>
+              <Label Text="Consultas" Style="{StaticResource Body}" />
+              <Label Text="Quando marcar, na véspera, no dia e para confirmar que foi." Style="{StaticResource Caption}" FontSize="15" />
+            </VerticalStackLayout>
+            <Switch Grid.Column="1" IsToggled="{Binding RemindAppointments}" OnColor="{StaticResource Accent}" VerticalOptions="Center"
+                    SemanticProperties.Description="Aviso de consultas" />
           </Grid>
+
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <Label Text="Hora dos avisos" Style="{StaticResource Body}" VerticalOptions="Center" />
+            <TimePicker Grid.Column="1" Time="{Binding ReminderTime}" Format="HH:mm" FontSize="17" TextColor="{StaticResource Ink}" />
+          </Grid>
+
+          <VerticalStackLayout Spacing="8" IsVisible="{Binding HasWidget}">
+            <Label Text="Widget" Style="{StaticResource Section}" SemanticProperties.HeadingLevel="Level2" />
+            <Label Text="Mostra os dias para a próxima troca. Tocar nele abre a app." Style="{StaticResource Caption}" FontSize="15" />
+            <Button Text="Pôr o widget no ecrã principal" Command="{Binding PinWidgetCommand}" Style="{StaticResource Secondary}" />
+          </VerticalStackLayout>
+
+          <!-- Backup: the only way to keep the data when the phone is lost or changed. -->
+          <Label Text="Cópia de segurança" Style="{StaticResource Section}" SemanticProperties.HeadingLevel="Level2" />
+          <Label Text="Guarda o tratamento, os contactos e os documentos num ficheiro protegido por palavra-passe. É assim que passa os dados para outro telemóvel."
+                 Style="{StaticResource Caption}" FontSize="15" />
+          <Button Text="Criar cópia de segurança" Clicked="OnCreateBackupClicked" Style="{StaticResource Secondary}" />
+          <Button Text="Repor uma cópia" Clicked="OnRestoreBackupClicked" Style="{StaticResource Secondary}" />
+          <Label Text="{Binding BackupStatus}" IsVisible="{Binding HasBackupStatus}" Style="{StaticResource Body}" />
         </VerticalStackLayout>
-
-        <Grid ColumnDefinitions="*,44,112,44" ColumnSpacing="8">
-          <Label Text="Consultas a cada" Style="{StaticResource Body}" VerticalOptions="Center" />
-          <Button Grid.Column="1" Text="−" Command="{Binding IntervalLessCommand}" IsEnabled="{Binding CanLowerInterval}"
-                  Style="{StaticResource Round}" SemanticProperties.Description="Consultas mais seguidas" />
-          <Label Grid.Column="2" Text="{Binding IntervalValue}" Style="{StaticResource Value}" FontSize="15" />
-          <Button Grid.Column="3" Text="+" Command="{Binding IntervalMoreCommand}" IsEnabled="{Binding CanRaiseInterval}"
-                  Style="{StaticResource Round}" SemanticProperties.Description="Consultas mais espaçadas" />
-        </Grid>
-        <Label Text="Com intervalo, a app lembra de marcar duas semanas antes." Style="{StaticResource Caption}" FontSize="15" />
-
-        <!-- Details: saved with the button at the end. -->
-        <Label Text="Os meus dados" Style="{StaticResource Section}" SemanticProperties.HeadingLevel="Level2" />
-        <Label Text="Usados para assinar o pedido de marcação. Ficam só neste telemóvel." Style="{StaticResource Caption}" FontSize="15" />
-        <Entry Text="{Binding Name}" Placeholder="Nome" Style="{StaticResource TextField}" Keyboard="Text" />
-        <Entry Text="{Binding Phone}" Placeholder="Telefone" Style="{StaticResource TextField}" Keyboard="Telephone" />
-
-        <Label Text="Clínica" Style="{StaticResource Section}" SemanticProperties.HeadingLevel="Level2" />
-        <Entry Text="{Binding ClinicName}" Placeholder="Nome da clínica" Style="{StaticResource TextField}" />
-        <Entry Text="{Binding Address}" Placeholder="Morada" Style="{StaticResource TextField}" />
-        <Entry Text="{Binding DentistName}" Placeholder="Nome do dentista" Style="{StaticResource TextField}" />
-        <Entry Text="{Binding ClinicPhone}" Placeholder="Telefone" Style="{StaticResource TextField}" Keyboard="Telephone" />
-        <Entry Text="{Binding ClinicEmail}" Placeholder="Email" Style="{StaticResource TextField}" Keyboard="Email" />
-
-        <Button Text="Guardar dados"
-                Command="{Binding SaveContactsCommand}"
-                IsEnabled="{Binding IsNotBusy}"
-                Style="{StaticResource Primary}"
-                Margin="0,8,0,0" />
-        <Label Text="{Binding Saved}" IsVisible="{Binding HasSaved}" Style="{StaticResource Caption}" HorizontalTextAlignment="Center"
-               SemanticProperties.Description="{Binding Saved}" />
       </VerticalStackLayout>
     </ScrollView>
+
+    <!-- Bottom bar. The selected tab is filled in. -->
+    <Grid Grid.Row="1" ColumnDefinitions="*,*,*,*" ColumnSpacing="8" Padding="12,8" BackgroundColor="{StaticResource GroundDeep}">
+      <Button Text="Eu" Command="{Binding SelectTabCommand}" CommandParameter="{x:Static vm:SettingsTab.Me}" Style="{StaticResource Tab}"
+              SemanticProperties.Description="Os meus dados">
+        <Button.Triggers>
+          <DataTrigger TargetType="Button" Binding="{Binding IsMeTab}" Value="True">
+            <Setter Property="BackgroundColor" Value="{StaticResource Accent}" />
+            <Setter Property="TextColor" Value="{StaticResource OnAccent}" />
+          </DataTrigger>
+        </Button.Triggers>
+      </Button>
+      <Button Grid.Column="1" Text="Dentista" Command="{Binding SelectTabCommand}" CommandParameter="{x:Static vm:SettingsTab.Dentist}" Style="{StaticResource Tab}">
+        <Button.Triggers>
+          <DataTrigger TargetType="Button" Binding="{Binding IsDentistTab}" Value="True">
+            <Setter Property="BackgroundColor" Value="{StaticResource Accent}" />
+            <Setter Property="TextColor" Value="{StaticResource OnAccent}" />
+          </DataTrigger>
+        </Button.Triggers>
+      </Button>
+      <Button Grid.Column="2" Text="Tratamento" Command="{Binding SelectTabCommand}" CommandParameter="{x:Static vm:SettingsTab.Treatment}" Style="{StaticResource Tab}">
+        <Button.Triggers>
+          <DataTrigger TargetType="Button" Binding="{Binding IsTreatmentTab}" Value="True">
+            <Setter Property="BackgroundColor" Value="{StaticResource Accent}" />
+            <Setter Property="TextColor" Value="{StaticResource OnAccent}" />
+          </DataTrigger>
+        </Button.Triggers>
+      </Button>
+      <Button Grid.Column="3" Text="Opções" Command="{Binding SelectTabCommand}" CommandParameter="{x:Static vm:SettingsTab.Options}" Style="{StaticResource Tab}">
+        <Button.Triggers>
+          <DataTrigger TargetType="Button" Binding="{Binding IsOptionsTab}" Value="True">
+            <Setter Property="BackgroundColor" Value="{StaticResource Accent}" />
+            <Setter Property="TextColor" Value="{StaticResource OnAccent}" />
+          </DataTrigger>
+        </Button.Triggers>
+      </Button>
+    </Grid>
   </Grid>
 </ContentPage>

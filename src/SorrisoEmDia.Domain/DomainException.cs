@@ -21,4 +21,7 @@ public enum DomainError
     DateInFuture,
     DateInPast,
     InvalidSnapshot,
+    FewerThanRecorded,
+    DocumentEmpty,
+    DocumentTooLarge,
 }

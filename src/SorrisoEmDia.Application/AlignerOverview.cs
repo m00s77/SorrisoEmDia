@@ -25,8 +25,12 @@ public sealed record AlignerOverview(
     int StockAlertAt,
     bool NeedsRestock,
     bool CanConfirmChange,
-    bool CanUndo)
+    bool CanUndo,
+    int RecordedChanges)
 {
+    /// <summary>Aligners worn before the current one, those from before the app included.</summary>
+    public int AlignersUsed => CurrentNumber - 1;
+
     public static AlignerOverview From(AlignerChangePlan plan, DateOnly today)
     {
         ArgumentNullException.ThrowIfNull(plan);
@@ -56,6 +60,7 @@ public sealed record AlignerOverview(
             NeedsRestock: !plan.IsFinished && plan.Stock.IsLow && plan.NeedsMoreAligners,
             CanConfirmChange: !plan.IsFinished && (plan.Stock.Quantity > 0 || plan.IsLastOfTreatment),
             // Only a change made today can be undone, so an old one is not undone by mistake.
-            CanUndo: plan.History.Count > 0 && plan.History[^1].EndedOn == today);
+            CanUndo: plan.History.Count > 0 && plan.History[^1].EndedOn == today,
+            RecordedChanges: plan.History.Count);
     }
 }

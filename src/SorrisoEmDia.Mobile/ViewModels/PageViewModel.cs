@@ -20,10 +20,13 @@ public abstract class PageViewModel : ObservableObject
 
     public bool HasError => Error is not null;
 
+    /// <summary>For what a page does itself, such as the backup, which asks through sheets.</summary>
+    public void ShowError(string? message) => Error = message;
+
     public bool IsBusy
     {
         get => _isBusy;
-        private set
+        protected set
         {
             if (Set(ref _isBusy, value)) OnPropertyChanged(nameof(IsNotBusy));
         }

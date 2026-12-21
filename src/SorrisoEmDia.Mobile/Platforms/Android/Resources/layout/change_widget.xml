@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  A narrow strip like the logo: the days where the logo has the name, in large white type, and the smile on the right.
+  White on the logo blue keeps enough contrast to read at a glance.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:paddingStart="16dp"
+    android:paddingEnd="14dp"
+    android:paddingTop="6dp"
+    android:paddingBottom="6dp"
+    android:background="@drawable/widget_background"
+    android:contentDescription="Troca de alinhador. Toque para abrir a app.">
+  <TextView
+      android:id="@+id/widget_days"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:textColor="@color/colorAccent"
+      android:textSize="34sp"
+      android:textStyle="bold"
+      android:includeFontPadding="false"
+      android:maxLines="1" />
+  <TextView
+      android:id="@+id/widget_label"
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:layout_weight="1"
+      android:layout_marginStart="8dp"
+      android:textColor="#FFFFFF"
+      android:textSize="15sp"
+      android:fontFamily="sans-serif-light"
+      android:maxLines="3" />
+  <ImageView
+      android:layout_width="34dp"
+      android:layout_height="wrap_content"
+      android:layout_marginStart="8dp"
+      android:adjustViewBounds="true"
+      android:src="@drawable/widget_tooth"
+      android:importantForAccessibility="no" />
+</LinearLayout>

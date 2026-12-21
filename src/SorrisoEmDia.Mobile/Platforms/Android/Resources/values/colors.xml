@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <color name="colorPrimary">#2046B4</color>
-  <color name="colorPrimaryDark">#132D77</color>
+  <color name="colorPrimary">#418EAA</color>
+  <color name="colorPrimaryDark">#2A6F88</color>
   <color name="colorAccent">#F6DA6F</color>
+  <!-- The logo's blue, for the widget. -->
+  <color name="logoBlue">#418EAA</color>
 </resources>

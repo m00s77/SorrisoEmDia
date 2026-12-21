@@ -59,8 +59,17 @@ public sealed class SqliteTreatmentRepository(string databasePath, IDatabaseKeyP
             var connection = new SQLiteAsyncConnection(new SQLiteConnectionString(databasePath, Flags, storeDateTimeAsTicks: true, key: key));
 
             // The first statement is also what fails when the key is wrong.
-            await connection.ExecuteAsync(
-                "CREATE TABLE IF NOT EXISTS treatment (id INTEGER PRIMARY KEY CHECK (id = 1), json TEXT NOT NULL, updated_at TEXT NOT NULL)");
+            // Close the connection then, or the file stays locked until the app ends.
+            try
+            {
+                await connection.ExecuteAsync(
+                    "CREATE TABLE IF NOT EXISTS treatment (id INTEGER PRIMARY KEY CHECK (id = 1), json TEXT NOT NULL, updated_at TEXT NOT NULL)");
+            }
+            catch
+            {
+                await connection.CloseAsync();
+                throw;
+            }
 
             _connection = connection;
             return connection;

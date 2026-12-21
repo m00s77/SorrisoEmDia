@@ -2,7 +2,10 @@
 
   <PropertyGroup>
     <TargetFramework>net11.0-android</TargetFramework>
+    <!-- Android 8.0 or newer. -->
     <SupportedOSPlatformVersion>26.0</SupportedOSPlatformVersion>
+    <!-- 64-bit by default since .NET 9. 32-bit ARM is added for low-end phones; x64 is for the emulator. -->
+    <RuntimeIdentifiers>android-arm;android-arm64;android-x64</RuntimeIdentifiers>
     <OutputType>Exe</OutputType>
     <UseMaui>true</UseMaui>
     <SingleProject>true</SingleProject>
@@ -24,7 +27,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="../SorrisoEmDia.Domain/SorrisoEmDia.Domain.csproj" />
+    <ProjectReference Include="../SorrisoEmDia.Infrastructure/SorrisoEmDia.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>

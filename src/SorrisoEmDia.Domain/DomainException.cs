@@ -18,4 +18,6 @@ public enum DomainError
     NothingToUndo,
     NoAppointmentBooked,
     InvalidHorizon,
+    DateInFuture,
+    InvalidSnapshot,
 }

@@ -28,10 +28,23 @@ public class SupplyTests
         Expect.Error(DomainError.InvalidQuantity, () => new Supply(1).Add(amount));
 
     [Fact]
+    public void A_miscount_can_be_corrected_in_both_directions()
+    {
+        var supply = new Supply(5);
+
+        supply.SetQuantity(2);
+        Assert.Equal(2, supply.Quantity);
+
+        supply.SetQuantity(0);
+        Assert.True(supply.IsLow);
+    }
+
+    [Fact]
     public void Rejects_negative_values()
     {
         Expect.Error(DomainError.InvalidQuantity, () => new Supply(-1));
         Expect.Error(DomainError.InvalidQuantity, () => new Supply(1, -1));
         Expect.Error(DomainError.InvalidQuantity, () => new Supply(1).SetAlertAt(-1));
+        Expect.Error(DomainError.InvalidQuantity, () => new Supply(1).SetQuantity(-1));
     }
 }

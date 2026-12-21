@@ -1,6 +1,7 @@
 namespace SorrisoEmDia.Mobile;
 
-public partial class App : Application
+// Fully qualified: inside SorrisoEmDia.*, "Application" would mean the SorrisoEmDia.Application project.
+public partial class App : Microsoft.Maui.Controls.Application
 {
     private readonly IServiceProvider _services;
 

@@ -64,6 +64,18 @@ public sealed class AppointmentPlan : IReminderPlan
         BookedFor = null;
     }
 
+    public AppointmentSnapshot ToSnapshot() => new(LastVisitOn, IntervalDays, BookAheadDays, BookedFor, [.. _history]);
+
+    public static AppointmentPlan Restore(AppointmentSnapshot snapshot)
+    {
+        ArgumentNullException.ThrowIfNull(snapshot);
+
+        var plan = new AppointmentPlan(snapshot.LastVisitOn, snapshot.IntervalDays, snapshot.BookAheadDays);
+        plan._history.AddRange(snapshot.History ?? []);
+        plan.BookedFor = snapshot.BookedFor;
+        return plan;
+    }
+
     public void Complete(DateOnly on) => Complete(on, notes: null);
 
     /// <summary>A visit counts even when it was never booked in the app.</summary>

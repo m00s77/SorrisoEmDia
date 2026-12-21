@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../SorrisoEmDia.Domain/SorrisoEmDia.Domain.csproj" />
+  </ItemGroup>
+</Project>

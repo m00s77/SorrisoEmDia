@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="sqlite-net-sqlcipher" Version="1.9.172" />
+    <!-- Newer native SQLCipher than sqlite-net brings by itself: built for Android's 16 KB memory pages. -->
+    <PackageReference Include="SQLitePCLRaw.bundle_e_sqlcipher" Version="2.1.11" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../SorrisoEmDia.Application/SorrisoEmDia.Application.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="SorrisoEmDia.Infrastructure.Tests" />
+  </ItemGroup>
+</Project>

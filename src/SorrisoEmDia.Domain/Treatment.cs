@@ -23,6 +23,10 @@ public sealed class Treatment
     public TreatmentKind Kind { get; }
     public IReadOnlyList<IReminderPlan> Plans => _plans;
 
+    public AlignerChangePlan? Aligners => _plans.OfType<AlignerChangePlan>().FirstOrDefault();
+
+    public AppointmentPlan? Appointments => _plans.OfType<AppointmentPlan>().FirstOrDefault();
+
     /// <summary>The earliest date among the plans: what the widget shows.</summary>
     public DateOnly? NextDue => _plans.Min(plan => plan.NextDue);
 
@@ -42,6 +46,36 @@ public sealed class Treatment
     {
         ArgumentNullException.ThrowIfNull(plan);
         _plans.Add(plan);
+    }
+
+    /// <summary>Only the plans the app knows how to save. A new kind of plan must be added here too.</summary>
+    public TreatmentSnapshot ToSnapshot()
+    {
+        if (_plans.Any(plan => plan is not (AlignerChangePlan or AppointmentPlan)))
+            throw new NotSupportedException("A plan of this kind cannot be saved yet.");
+
+        return new TreatmentSnapshot(Kind, Aligners?.ToSnapshot(), Appointments?.ToSnapshot());
+    }
+
+    public static Treatment Restore(TreatmentSnapshot snapshot)
+    {
+        ArgumentNullException.ThrowIfNull(snapshot);
+
+        var aligners = snapshot.Aligners is { } a ? AlignerChangePlan.Restore(a) : null;
+        var appointments = snapshot.Appointments is { } b ? AppointmentPlan.Restore(b) : null;
+
+        return snapshot.Kind switch
+        {
+            TreatmentKind.ClearAligners when aligners is not null => ForClearAligners(aligners, appointments),
+            TreatmentKind.FixedBraces when appointments is not null => WithOptional(ForFixedBraces(appointments), aligners),
+            _ => throw new DomainException(DomainError.InvalidSnapshot),
+        };
+    }
+
+    private static Treatment WithOptional(Treatment treatment, IReminderPlan? plan)
+    {
+        if (plan is not null) treatment.Add(plan);
+        return treatment;
     }
 
     public IReadOnlyList<Alert> AlertsFor(DateOnly today) =>

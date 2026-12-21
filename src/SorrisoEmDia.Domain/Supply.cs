@@ -23,6 +23,13 @@ public sealed class Supply
         Quantity = checked(Quantity + amount);
     }
 
+    /// <summary>Corrects a miscount: sets the exact number of unused items at home.</summary>
+    public void SetQuantity(int quantity)
+    {
+        if (quantity < 0) throw new DomainException(DomainError.InvalidQuantity);
+        Quantity = quantity;
+    }
+
     public void SetAlertAt(int alertAt)
     {
         if (alertAt < 0) throw new DomainException(DomainError.InvalidQuantity);

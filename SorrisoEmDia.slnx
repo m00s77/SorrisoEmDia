@@ -1,11 +1,14 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/SorrisoEmDia.Domain/SorrisoEmDia.Domain.csproj" />
+    <Project Path="src/SorrisoEmDia.Application/SorrisoEmDia.Application.csproj" />
+    <Project Path="src/SorrisoEmDia.Infrastructure/SorrisoEmDia.Infrastructure.csproj" />
     <Project Path="src/SorrisoEmDia.Mobile/SorrisoEmDia.Mobile.csproj">
       <Deploy />
     </Project>
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/SorrisoEmDia.Domain.Tests/SorrisoEmDia.Domain.Tests.csproj" />
+    <Project Path="tests/SorrisoEmDia.Infrastructure.Tests/SorrisoEmDia.Infrastructure.Tests.csproj" />
   </Folder>
 </Solution>

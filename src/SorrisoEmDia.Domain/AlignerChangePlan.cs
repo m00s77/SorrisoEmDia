@@ -39,7 +39,8 @@ public sealed class AlignerChangePlan : IReminderPlan
     /// <summary>True when there are not enough aligners at home to reach the end of the treatment.</summary>
     public bool NeedsMoreAligners => TotalAligners is not { } total || CurrentNumber + Stock.Quantity < total;
 
-    private bool IsLastOfTreatment => CurrentNumber == TotalAligners;
+    /// <summary>True while wearing the last aligner of the treatment, when the total is known.</summary>
+    public bool IsLastOfTreatment => CurrentNumber == TotalAligners;
 
     /// <summary>Negative when the change is late.</summary>
     public int DaysLeft(DateOnly today) => ChangeOn.DayNumber - today.DayNumber;
@@ -104,6 +105,26 @@ public sealed class AlignerChangePlan : IReminderPlan
         if (_history.Count > 0 && startedOn < _history[^1].StartedOn) throw new DomainException(DomainError.DateBeforeStart);
         if (_history.Count > 0) _history[^1] = _history[^1] with { EndedOn = startedOn };
         StartedOn = startedOn;
+    }
+
+    public AlignerChangeSnapshot ToSnapshot() =>
+        new(CurrentNumber, TotalAligners, StartedOn, DaysPerAligner, Stock.Quantity, Stock.AlertAt, IsFinished, [.. _history]);
+
+    /// <summary>Rebuilds a plan saved with <see cref="ToSnapshot"/>, checking the same rules as the constructor.</summary>
+    public static AlignerChangePlan Restore(AlignerChangeSnapshot snapshot)
+    {
+        ArgumentNullException.ThrowIfNull(snapshot);
+        if (snapshot.IsFinished && snapshot.CurrentNumber != snapshot.TotalAligners) throw new DomainException(DomainError.InvalidSnapshot);
+
+        var plan = new AlignerChangePlan(
+            snapshot.StartedOn,
+            snapshot.DaysPerAligner,
+            new Supply(snapshot.Stock, snapshot.StockAlertAt),
+            snapshot.CurrentNumber,
+            snapshot.TotalAligners);
+        plan._history.AddRange(snapshot.History ?? []);
+        plan.IsFinished = snapshot.IsFinished;
+        return plan;
     }
 
     private void EnsureNotFinished()

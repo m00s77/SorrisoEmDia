@@ -4,14 +4,24 @@ App móvel para alinhadores dentários e aparelho fixo. É um projeto de portfó
 
 ## Comandos
 
-- `dotnet test tests/SorrisoEmDia.Domain.Tests` (44 casos; requer SDK .NET 11)
+- `dotnet test tests/SorrisoEmDia.Domain.Tests`
+- `dotnet test tests/SorrisoEmDia.Infrastructure.Tests` (SQLCipher real, num ficheiro temporário)
 - `dotnet build src/SorrisoEmDia.Mobile -t:Run` (instala e abre no Android ligado por USB)
 
 ## Estado
 
 A fase 1 está feita: domínio, testes xUnit e CI. Os 44 testes passam com o xUnit real em .NET 11, localmente e no GitHub Actions.
 
-Fase 2, passo 1 (app MAUI mínima): código escrito, por confirmar no Pixel 9. Usa dados de exemplo até ao passo 3.
+Fase 2:
+- Passo 1 (app MAUI mínima): confirmado no Pixel 9.
+- Passo 2 (tratamento guardado em SQLite cifrada): escrito fora do PC, ainda por compilar. Domínio e JSON testados; os testes com SQLCipher só correm no PC e no CI.
+
+## Equipamentos
+
+- Android 8.0 (API 26) ou superior. O .NET 11 aceita a partir do 7.0, mas o 8.0 simplifica notificações e widget.
+- Testar no Pixel 9 e num Samsung Galaxy A13, que tem de funcionar.
+- APK com ARM de 64 e 32 bits (`android-arm64`, `android-arm`) e `android-x64` para o emulador. O .NET 11 já não suporta `android-x86`.
+- Samsung costuma suspender apps em segundo plano: ter isto em conta nas notificações.
 
 ## Âmbito da versão 1
 
@@ -36,6 +46,8 @@ Clean Architecture leve com MVVM: `Domain`, `Application`, `Infrastructure`, `Mo
 - `Alert` não tem texto: a interface traduz.
 - Os erros de regra usam `DomainException` com `DomainError`.
 - Não usar MediatR, repositórios genéricos nem microserviços.
+- Dentro de `SorrisoEmDia.*`, `Application` é o namespace do projeto. Para a classe do MAUI, escrever `Microsoft.Maui.Controls.Application`.
+- O tratamento guarda-se inteiro como JSON (`TreatmentSnapshot`) numa só linha da base de dados. Ver ADR 0004.
 
 ## Decisões para as próximas fases
 
@@ -50,8 +62,6 @@ Clean Architecture leve com MVVM: `Domain`, `Application`, `Infrastructure`, `Mo
 
 ## Próximo passo: fase 2
 
-1. Guardar e recuperar um `Treatment` (o domínio ainda não tem forma de ser reconstruído a partir da base de dados).
-2. Projetos `Application`, `Infrastructure` e `Mobile` em MAUI.
 3. Configuração inicial e ecrã principal com contagem, stock e botão de troca.
 4. Agendar as notificações do `NotificationPlanner`, pedir autorização no Android 13 ou superior e reagendar após reiniciar.
 5. Renovar o plano de notificações antes de acabarem os 30 dias.

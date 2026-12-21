@@ -1,0 +1,23 @@
+using SorrisoEmDia.Domain;
+
+namespace SorrisoEmDia.Mobile.ViewModels;
+
+/// <summary>The domain names the broken rule; the screen says it in Portuguese.</summary>
+internal static class ErrorMessages
+{
+    public const string Unexpected = "Não foi possível guardar. Tente outra vez.";
+
+    public static string For(DomainError error) => error switch
+    {
+        DomainError.InvalidDuration => "Os dias por alinhador têm de estar entre 1 e 365.",
+        DomainError.InvalidQuantity => "O stock não pode ser negativo.",
+        DomainError.InvalidAlignerNumber => "O alinhador atual não pode passar do total.",
+        DomainError.DateBeforeStart => "Essa data é anterior ao início do alinhador anterior.",
+        DomainError.DateInFuture => "A data não pode ser no futuro.",
+        DomainError.OutOfStock => "Não há alinhadores em stock. Acerte o stock antes de confirmar.",
+        DomainError.TreatmentFinished => "O tratamento já terminou.",
+        DomainError.NothingToUndo => "Não há nenhuma troca para anular.",
+        DomainError.InvalidSnapshot => "Os dados guardados não puderam ser lidos.",
+        _ => Unexpected,
+    };
+}

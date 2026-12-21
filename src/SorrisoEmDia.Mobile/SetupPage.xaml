@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:SorrisoEmDia.Mobile.ViewModels"
+             x:Class="SorrisoEmDia.Mobile.SetupPage"
+             x:DataType="vm:SetupViewModel"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="{StaticResource Ground}">
+  <Grid SafeAreaEdges="Container">
+    <ScrollView>
+      <VerticalStackLayout Padding="24" Spacing="8">
+        <Label Text="Vamos começar" Style="{StaticResource Title}" SemanticProperties.HeadingLevel="Level1" />
+        <Label Text="Use o plano que o dentista lhe deu. Pode acertar tudo mais tarde." Style="{StaticResource Caption}" Margin="0,0,0,16" />
+
+        <Label Text="Dias por alinhador" Style="{StaticResource Body}" />
+        <Entry Text="{Binding DaysPerAligner}" Style="{StaticResource Field}" />
+
+        <Label Text="Número do alinhador que está a usar" Style="{StaticResource Body}" Margin="0,12,0,0" />
+        <Entry Text="{Binding CurrentNumber}" Style="{StaticResource Field}" />
+
+        <Label Text="Quando começou este alinhador" Style="{StaticResource Body}" Margin="0,12,0,0" />
+        <!-- Reflection binding: DatePicker.Date and the view model use different nullability across MAUI versions. -->
+        <DatePicker x:DataType="{x:Null}"
+                    Date="{Binding StartedOn}"
+                    MaximumDate="{Binding Today}"
+                    Format="d MMMM yyyy"
+                    FontSize="17"
+                    TextColor="{StaticResource Ink}" />
+
+        <Label Text="Total de alinhadores do tratamento" Style="{StaticResource Body}" Margin="0,12,0,0" />
+        <Entry Text="{Binding TotalAligners}" Placeholder="Se não souber, deixe em branco" Style="{StaticResource Field}" />
+
+        <Label Text="Alinhadores por usar, em casa" Style="{StaticResource Body}" Margin="0,12,0,0" />
+        <Entry Text="{Binding Stock}" Style="{StaticResource Field}" />
+
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Margin="0,12,0,0">
+          <Label Text="Avisar já no penúltimo alinhador" Style="{StaticResource Body}" VerticalOptions="Center" />
+          <Switch Grid.Column="1" IsToggled="{Binding AlertOnSecondToLast}" OnColor="{StaticResource Accent}" />
+        </Grid>
+
+        <Label Text="{Binding Error}" IsVisible="{Binding HasError}" Style="{StaticResource ErrorText}" Margin="0,12,0,0" />
+
+        <Button Text="Começar"
+                Command="{Binding StartCommand}"
+                IsEnabled="{Binding IsNotBusy}"
+                Style="{StaticResource Primary}"
+                Margin="0,16,0,0" />
+      </VerticalStackLayout>
+    </ScrollView>
+  </Grid>
+</ContentPage>

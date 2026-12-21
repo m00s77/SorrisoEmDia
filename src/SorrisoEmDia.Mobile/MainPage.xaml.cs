@@ -1,21 +1,34 @@
-using System.Globalization;
-using SorrisoEmDia.Domain;
+using SorrisoEmDia.Mobile.ViewModels;
 
 namespace SorrisoEmDia.Mobile;
 
 public partial class MainPage : ContentPage
 {
-    private static readonly CultureInfo Portuguese = CultureInfo.GetCultureInfo("pt-PT");
+    private readonly MainViewModel _viewModel;
+    private Window? _window;
 
-    public MainPage(TimeProvider clock)
+    public MainPage(MainViewModel viewModel)
     {
         InitializeComponent();
+        BindingContext = _viewModel = viewModel;
+    }
 
-        // Sample data, only to prove that the domain runs on the phone. Replaced by the real setup in step 3.
-        var today = DateOnly.FromDateTime(clock.GetLocalNow().DateTime);
-        var plan = new AlignerChangePlan(startedOn: today, daysPerAligner: 14, stock: new Supply(5));
+    protected override async void OnAppearing()
+    {
+        base.OnAppearing();
 
-        DaysLeftLabel.Text = $"{plan.DaysLeft(today)} dias";
-        ChangeOnLabel.Text = $"Próxima troca: {plan.ChangeOn.ToString("ddd, d 'de' MMMM", Portuguese)}";
+        // Coming back to the app on another day must update the count.
+        if (_window is null && Window is { } window)
+        {
+            _window = window;
+            _window.Resumed += async (_, _) => await LoadAsync();
+        }
+
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        if (await _viewModel.LoadAsync()) await Shell.Current.GoToAsync("//setup");
     }
 }

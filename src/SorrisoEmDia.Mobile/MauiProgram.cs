@@ -1,6 +1,7 @@
 using SorrisoEmDia.Application;
 using SorrisoEmDia.Infrastructure;
 using SorrisoEmDia.Mobile.Services;
+using SorrisoEmDia.Mobile.ViewModels;
 
 namespace SorrisoEmDia.Mobile;
 
@@ -17,7 +18,13 @@ public static class MauiProgram
         builder.Services.AddSingleton<ITreatmentRepository>(services => new SqliteTreatmentRepository(
             Path.Combine(FileSystem.AppDataDirectory, "sorriso.db3"),
             services.GetRequiredService<IDatabaseKeyProvider>()));
+        builder.Services.AddSingleton<TreatmentService>();
+
+        builder.Services.AddTransient<AppShell>();
         builder.Services.AddTransient<MainPage>();
+        builder.Services.AddTransient<MainViewModel>();
+        builder.Services.AddTransient<SetupPage>();
+        builder.Services.AddTransient<SetupViewModel>();
 
         return builder.Build();
     }

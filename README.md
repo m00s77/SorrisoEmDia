@@ -7,7 +7,7 @@ Os dados ficam só no telemóvel. Não há conta nem servidor. A app lembra o pl
 ## Estado
 
 - [x] **Fase 1:** regras de trocas, consultas, stock e notificações, com testes e CI
-- [ ] **Fase 2:** app .NET MAUI para Android, com SQLite cifrada e notificações locais
+- [ ] **Fase 2:** app .NET MAUI para Android: configuração inicial, ecrã principal e SQLite cifrada feitos; falta compilar e as notificações
 - [ ] **Fase 3:** perfil, clínica e pedido de alinhadores por mensagem ou email
 - [ ] **Fase 4:** widget, fotos privadas e cópia de segurança
 
@@ -17,11 +17,13 @@ Requer o [SDK .NET 11](https://dotnet.microsoft.com/download).
 
 ```
 dotnet test tests/SorrisoEmDia.Domain.Tests
+dotnet test tests/SorrisoEmDia.Application.Tests
+dotnet test tests/SorrisoEmDia.Infrastructure.Tests
 ```
 
 ## Instalar no telemóvel
 
-Requer a workload `maui-android` e um Android 8 ou superior ligado por USB, com a depuração USB ativa.
+Requer a workload `maui-android` e um Android 8 ou superior, de 32 ou 64 bits, ligado por USB, com a depuração USB ativa.
 
 ```
 dotnet build src/SorrisoEmDia.Mobile -t:Run
@@ -31,8 +33,10 @@ dotnet build src/SorrisoEmDia.Mobile -t:Run
 
 ```
 src/SorrisoEmDia.Domain          regras de negócio, sem dependências
+src/SorrisoEmDia.Application     casos de uso, usados pelos ecrãs
+src/SorrisoEmDia.Infrastructure  base de dados SQLCipher
 src/SorrisoEmDia.Mobile          app .NET MAUI para Android
-tests/SorrisoEmDia.Domain.Tests  testes xUnit
+tests/                           testes xUnit de cada projeto
 docs/adr                         decisões de arquitetura
 ```
 
@@ -44,9 +48,12 @@ docs/adr                         decisões de arquitetura
 | `AppointmentPlan` | Marcar, ir e confirmar consultas |
 | `Supply` | Quantidade em casa e limite de aviso |
 | `NotificationPlanner` | Converte os alertas em notificações com data e hora |
+| `TreatmentService` | Ações dos ecrãs: configurar, trocar, anular e acertar |
+| `SqliteTreatmentRepository` | Guarda o tratamento na base de dados cifrada |
 
 ## Decisões
 
 - [0001: Tratamento como lista de lembretes](docs/adr/0001-tratamento-como-lista-de-lembretes.md)
 - [0002: Dados só no telemóvel](docs/adr/0002-dados-so-no-telemovel.md)
 - [0003: Notificações calculadas a partir das datas](docs/adr/0003-notificacoes-calculadas.md)
+- [0004: Tratamento guardado em SQLite cifrada](docs/adr/0004-tratamento-guardado-em-sqlite-cifrada.md)

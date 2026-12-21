@@ -1,0 +1,109 @@
+using SorrisoEmDia.Domain;
+
+namespace SorrisoEmDia.Application.Tests;
+
+public class TreatmentServiceTests
+{
+    private static readonly DateOnly Today = new(2026, 12, 21);
+
+    private readonly InMemoryRepository _repository = new();
+    private readonly FixedClock _clock = new(Today);
+    private readonly TreatmentService _service;
+
+    public TreatmentServiceTests() => _service = new TreatmentService(_repository, _clock);
+
+    private static AlignerSetup Setup(int stock = 3, int current = 1, int? total = null, DateOnly? started = null) =>
+        new(started ?? Today.AddDays(-5), DaysPerAligner: 14, current, total, stock, StockAlertAt: 0);
+
+    [Fact]
+    public async Task Nothing_is_saved_before_the_setup() => Assert.Null(await _service.LoadAsync());
+
+    [Fact]
+    public async Task The_setup_is_saved_and_loaded_back()
+    {
+        await _service.StartAlignersAsync(Setup(current: 7, total: 20));
+
+        var plan = (await _service.LoadAsync())?.Aligners;
+
+        Assert.NotNull(plan);
+        Assert.Equal(7, plan.CurrentNumber);
+        Assert.Equal(Today.AddDays(9), plan.ChangeOn);
+    }
+
+    [Fact]
+    public async Task Rejects_a_start_in_the_future_and_saves_nothing()
+    {
+        var error = await Assert.ThrowsAsync<DomainException>(() => _service.StartAlignersAsync(Setup(started: Today.AddDays(1))));
+
+        Assert.Equal(DomainError.DateInFuture, error.Error);
+        Assert.Equal(0, _repository.Saves);
+    }
+
+    [Fact]
+    public async Task Confirming_a_change_is_saved_with_today_as_the_new_start()
+    {
+        await _service.StartAlignersAsync(Setup(stock: 3));
+
+        await _service.ConfirmChangeAsync();
+
+        var plan = (await _service.LoadAsync())!.Aligners!;
+        Assert.Equal(2, plan.CurrentNumber);
+        Assert.Equal(2, plan.Stock.Quantity);
+        Assert.Equal(Today, plan.StartedOn);
+    }
+
+    [Fact]
+    public async Task A_refused_change_leaves_the_saved_treatment_as_it_was()
+    {
+        await _service.StartAlignersAsync(Setup(stock: 0));
+
+        var error = await Assert.ThrowsAsync<DomainException>(() => _service.ConfirmChangeAsync());
+
+        Assert.Equal(DomainError.OutOfStock, error.Error);
+        Assert.Equal(1, _repository.Saves);
+        Assert.Equal(1, (await _service.LoadAsync())!.Aligners!.CurrentNumber);
+    }
+
+    [Fact]
+    public async Task A_change_can_be_undone()
+    {
+        await _service.StartAlignersAsync(Setup(stock: 3));
+        await _service.ConfirmChangeAsync();
+
+        await _service.UndoChangeAsync();
+
+        var plan = (await _service.LoadAsync())!.Aligners!;
+        Assert.Equal(1, plan.CurrentNumber);
+        Assert.Equal(3, plan.Stock.Quantity);
+    }
+
+    [Fact]
+    public async Task Adjustments_are_saved()
+    {
+        await _service.StartAlignersAsync(Setup(stock: 3));
+
+        await _service.SetStockAsync(8);
+        await _service.SetStockAlertAsync(1);
+        await _service.SetDaysPerAlignerAsync(10);
+        await _service.CorrectStartAsync(Today.AddDays(-2));
+
+        var plan = (await _service.LoadAsync())!.Aligners!;
+        Assert.Equal(8, plan.Stock.Quantity);
+        Assert.Equal(1, plan.Stock.AlertAt);
+        Assert.Equal(Today.AddDays(8), plan.ChangeOn);
+    }
+
+    [Fact]
+    public async Task The_start_cannot_be_moved_to_the_future()
+    {
+        await _service.StartAlignersAsync(Setup());
+
+        var error = await Assert.ThrowsAsync<DomainException>(() => _service.CorrectStartAsync(Today.AddDays(1)));
+
+        Assert.Equal(DomainError.DateInFuture, error.Error);
+    }
+
+    [Fact]
+    public async Task Changes_need_a_setup_first() =>
+        await Assert.ThrowsAsync<InvalidOperationException>(() => _service.ConfirmChangeAsync());
+}

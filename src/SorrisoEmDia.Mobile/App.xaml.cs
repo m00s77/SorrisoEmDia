@@ -12,5 +12,5 @@ public partial class App : Microsoft.Maui.Controls.Application
     }
 
     protected override Window CreateWindow(IActivationState? activationState) =>
-        new(_services.GetRequiredService<MainPage>());
+        new(_services.GetRequiredService<AppShell>());
 }

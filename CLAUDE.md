@@ -5,6 +5,7 @@ App móvel para alinhadores dentários e aparelho fixo. É um projeto de portfó
 ## Comandos
 
 - `dotnet test tests/SorrisoEmDia.Domain.Tests`
+- `dotnet test tests/SorrisoEmDia.Application.Tests`
 - `dotnet test tests/SorrisoEmDia.Infrastructure.Tests` (SQLCipher real, num ficheiro temporário)
 - `dotnet build src/SorrisoEmDia.Mobile -t:Run` (instala e abre no Android ligado por USB)
 
@@ -14,7 +15,9 @@ A fase 1 está feita: domínio, testes xUnit e CI. Os 44 testes passam com o xUn
 
 Fase 2:
 - Passo 1 (app MAUI mínima): confirmado no Pixel 9.
-- Passo 2 (tratamento guardado em SQLite cifrada): escrito fora do PC, ainda por compilar. Domínio e JSON testados; os testes com SQLCipher só correm no PC e no CI.
+- Passo 2 (tratamento guardado em SQLite cifrada): escrito fora do PC.
+- Passo 3 (configuração inicial e ecrã principal): escrito fora do PC.
+- Os passos 2 e 3 ainda não foram compilados nem instalados. Domínio, casos de uso e JSON passam os testes; SQLCipher e MAUI só no PC. **Antes de avançar: compilar, correr todos os testes e confirmar no Pixel 9 e no Galaxy A13.**
 
 ## Equipamentos
 
@@ -47,6 +50,9 @@ Clean Architecture leve com MVVM: `Domain`, `Application`, `Infrastructure`, `Mo
 - Os erros de regra usam `DomainException` com `DomainError`.
 - Não usar MediatR, repositórios genéricos nem microserviços.
 - Dentro de `SorrisoEmDia.*`, `Application` é o namespace do projeto. Para a classe do MAUI, escrever `Microsoft.Maui.Controls.Application`.
+- Ecrãs em MVVM simples: `ObservableObject` próprio, sem toolkit. Navegação por Shell com duas rotas (`//main`, `//setup`).
+- Cada ação do ecrã passa pelo `TreatmentService`, que carrega, aplica uma regra e guarda. Se a regra recusa, nada é guardado.
+- Textos só em português por agora. Ficam no ViewModel e em `ErrorMessages`, para passar a recursos quando entrar o inglês.
 - O tratamento guarda-se inteiro como JSON (`TreatmentSnapshot`) numa só linha da base de dados. Ver ADR 0004.
 
 ## Decisões para as próximas fases
@@ -62,7 +68,6 @@ Clean Architecture leve com MVVM: `Domain`, `Application`, `Infrastructure`, `Mo
 
 ## Próximo passo: fase 2
 
-3. Configuração inicial e ecrã principal com contagem, stock e botão de troca.
 4. Agendar as notificações do `NotificationPlanner`, pedir autorização no Android 13 ou superior e reagendar após reiniciar.
 5. Renovar o plano de notificações antes de acabarem os 30 dias.
 6. Alargar o CI para gerar o APK.
